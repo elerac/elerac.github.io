@@ -1,0 +1,12 @@
+---
+interface Props { period: string; count: number }
+const { period, count } = Astro.props;
+---
+<div class="series-meta">
+  {period && <span>{period}</span>}
+  <span>{count} {count === 1 ? 'photograph' : 'photographs'}</span>
+</div>
+<style>
+  .series-meta { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--muted) }
+  span + span::before { content: '/'; color: #777; margin-right: 10px }
+</style>

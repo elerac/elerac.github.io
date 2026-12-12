@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Links from './Links.astro';
+
+interface Props {
+  id?: string;
+  title: string;
+  links: Record<string, string>;
+  image?: ImageMetadata | ImageMetadata[];
+  kind?: 'paper' | 'book' | 'software' | 'article';
+}
+const { title, links, image, kind = 'paper' } = Astro.props;
+const url = Object.values(links)[0];
+const book = kind === 'book';
+const software = kind === 'software';
+---
+<article id={Astro.props.id} class:list={[kind, { illustrated: image }]}>
+  {image && <a href={url} tabindex="-1" aria-hidden="true">
+    {Array.isArray(image) ? (
+      <span class="stack">
+        {image.map((frame, index) => (
+          <img src={frame.src} width={frame.width} height={frame.height} alt="" loading="lazy"
+            style={{ '--offset': index / Math.max(1, image.length - 1) }} />
+        ))}
+      </span>
+    ) : (
+      <Image src={image} width={Math.min(image.width, book ? 320 : software ? 280 : 640)}
+        widths={book ? [96, 192, 320] : software ? [280, 560, 840] : [320, 480, 640, 800, 960]}
+        sizes={book ? '88px' : software ? '280px' : 'auto, (max-width: 670px) 88vw, 280px'}
+        loading="lazy" format={software ? image.format : 'webp'} alt="" quality={kind === 'paper' ? 83 : 88} />
+    )}
+  </a>}
+  <div>
+    {Astro.slots.has('label') && <div class="label"><slot name="label" /></div>}
+    <h3 lang={book ? 'ja' : undefined}><a href={url}>{title}</a></h3>
+    <div class="description"><slot /></div>
+    <Links links={links}/>
+  </div>
+</article>
+<style>
+  article { padding-block: 26px; border-top: 1px solid var(--line) }
+  article:where(:not(.illustrated)) { padding-inline-start: calc(26% + clamp(24px,3vw,40px)) }
+  .illustrated { display: grid; grid-template-columns: 26% 1fr; gap: clamp(24px,3vw,40px); align-items: center }
+  img { width: 100%; max-height: 190px; object-fit: contain; border-radius: 5px }
+  .software > a { display: grid; justify-items: center }
+  .software img { max-width: 280px; max-height: 140px; border-radius: 0 }
+  /* Soften the entire stack so the white bands still hide the sheets behind them. */
+  .stack { display: grid; width: min(100%, 228px); opacity: .76 }
+  .stack img {
+    grid-area: 1 / 1; width: 49%; aspect-ratio: 4 / 3;
+    margin: calc(21% * var(--offset)) 0 0 calc(51% * var(--offset));
+    border: 1px solid #c5c8cf; box-shadow: 0 2px 5px #15202e17;
+  }
+  .label { color: var(--accent); font-size: .8rem; font-weight: 620; margin-bottom: 6px; letter-spacing: .025em }
+  .label:empty { display: none }
+  h3 { font-size: clamp(1.12rem, 1.65vw, 1.35rem); text-wrap: pretty }
+  h3 a { color: inherit }
+  h3 a:hover { color: var(--accent) }
+  .description { color: var(--muted); font-size: .925rem; line-height: 1.6; margin-top: 7px }
+  .book > a { justify-self: center; width: min(100%, 88px) }
+  .book img { border-radius: 1px; box-shadow: 0 1px 5px #17202c26 }
+  @media(max-width:670px) {
+    article:where(:not(.illustrated)) { padding-inline-start: 0 }
+    .illustrated { grid-template-columns: 1fr; gap: 18px }
+    .software > a { justify-items: start }
+    .book { grid-template-columns: min(22%, 76px) minmax(0, 1fr); gap: 5% }
+    img { max-height: 245px; object-position: left }
+  }
+</style>

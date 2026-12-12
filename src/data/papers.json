@@ -1,0 +1,129 @@
+[
+  {
+    "title": "HDR-Polar1K: An HDR Stokes Image Dataset for Learning Color-Polarization Reconstruction",
+    "authors": "Ryota Maeda, Yonghee Oh, Yunseong Moon, Seung-Hwan Baek",
+    "citation": "arXiv, Nov. 2026.",
+    "venue": "arXiv 2026",
+    "links": {
+      "arXiv": "https://arxiv.org/abs/2611.35068",
+      "Code": "https://github.com/elerac/polanalyser"
+    },
+    "preprint": true,
+    "image": "../../images/maeda_hdr_polar1k_arxiv2026.jpg",
+    "selected": true
+  },
+  {
+    "title": "Real-world Polarimetric Environment Map Dataset",
+    "authors": "Yonghee Oh*, Ryota Maeda*, Yunseong Moon, Seung-Hwan Baek",
+    "citation": "SIGGRAPH Asia 2026, Dec. 2026. (*Equal contribution)",
+    "venue": "SIGGRAPH Asia 2026",
+    "links": {
+      "Project": "https://yongheeoh.github.io/PolarimetricEnvironmentMap/"
+    },
+    "image": "../../images/oh_polarimetric_environment_map_sigasia2026.png",
+    "selected": true
+  },
+  {
+    "title": "Transient Polarimetry",
+    "authors": "Oscar Pueyo-Ciutad, Guillermo Enguita-Lahoz, Yunseong Moon, Ryota Maeda, Seung-Hwan Baek, Albert Redo-Sanchez, Diego Gutierrez",
+    "citation": "SIGGRAPH 2026 (Poster), July 2026.",
+    "venue": "SIGGRAPH 2026 · Poster",
+    "links": {
+      "ACM": "https://dl.acm.org/doi/10.1145/3799825.3818744"
+    },
+    "image": "../../images/pueyociutad_transient_polarimetry_siggraph2026.png"
+  },
+  {
+    "title": "Broadband Hyperspectral 3D Imaging using Dispersed Structured Light",
+    "authors": "Suhyun Shin, Yunseong Moon, Ryota Maeda, David B. Lindell, Kiriakos N. Kutulakos, Seung-Hwan Baek",
+    "citation": "SIGGRAPH 2026, July 2026.",
+    "venue": "SIGGRAPH 2026",
+    "links": {
+      "Project": "https://shshin1210.github.io/BH3D/"
+    },
+    "image": "../../images/shin_bh3d_siggraph2026.jpg"
+  },
+  {
+    "title": "End-to-End Optimization of Polarimetric Measurement and Material Classifier",
+    "authors": "Ryota Maeda*, Naoki Arikawa*, Yutaka No, Shinsaku Hiura",
+    "citation": "21st International Conference on Computer Vision Theory and Applications (VISAPP2026), Mar. 2026. (*Equal contribution)",
+    "venue": "VISAPP 2026",
+    "links": {
+      "arXiv": "https://arxiv.org/abs/2603.20519"
+    },
+    "image": "../../images/maeda_arikawa_visapp2026.jpg"
+  },
+  {
+    "title": "Hyperspectral Polarimetric BRDFs of Real-world Materials",
+    "authors": "Yunseong Moon, Ryota Maeda, Suhyun Shin, Inseung Hwang, Youngchan Kim, Min H. Kim, Seung-Hwan Baek",
+    "citation": "SIGGRAPH Asia 2025, Dec. 2025.",
+    "venue": "SIGGRAPH Asia 2025",
+    "links": {
+      "Project": "https://yunseong0518.github.io/projects/hpBRDF/"
+    },
+    "image": "../../images/moon_hpbrdf_sigasia2025.jpg",
+    "selected": true
+  },
+  {
+    "title": "Event Ellipsometer: Event-based Mueller-Matrix Video Imaging",
+    "authors": "Ryota Maeda, Yunseong Moon, Seung-Hwan Baek",
+    "citation": "CVPR 2025, June 2025.",
+    "venue": "CVPR 2025",
+    "presentation": "Highlight",
+    "links": {
+      "Project": "/projects/eventellipsometer/",
+      "arXiv": "https://arxiv.org/abs/2411.17313",
+      "Code": "https://github.com/elerac/EventEllipsometer",
+      "Data": "https://zenodo.org/records/15163547",
+      "Poster": "/projects/eventellipsometer/EventEllipsometer_CVPR2025_poster.pdf"
+    },
+    "image": "../../projects/eventellipsometer/eventellipsometer_teaser_social.jpg",
+    "selected": true
+  },
+  {
+    "title": "Dense Dispersed Structured Light for Hyperspectral 3D Imaging of Dynamic Scenes",
+    "authors": "Suhyun Shin, Seungwoo Yoon, Ryota Maeda, Seung-Hwan Baek",
+    "citation": "CVPR 2025, June 2025.",
+    "venue": "CVPR 2025",
+    "links": {
+      "Project": "https://shshin1210.github.io/DDSL/"
+    },
+    "image": "../../images/shin_ddsl_cvrp2025.jpg"
+  },
+  {
+    "title": "Polarimetric Light Transport Analysis for Specular Inter-reflection",
+    "authors": "Ryota Maeda, Shinsaku Hiura",
+    "citation": "IEEE Transactions on Computational Imaging, May 2024.",
+    "venue": "IEEE TCI 2024",
+    "links": {
+      "Project": "/projects/PolarimetricInterreflection/",
+      "IEEE": "https://ieeexplore.ieee.org/document/10538019",
+      "arXiv": "https://arxiv.org/abs/2312.04140",
+      "Code": "https://github.com/elerac/PolarimetricInterreflection"
+    },
+    "image": "../../images/MetalPolar.png",
+    "selected": true
+  },
+  {
+    "title": "Refinement of Hair Geometry by Strand Integration",
+    "authors": "Ryota Maeda, Kenshi Takayama, Takafumi Taketomi",
+    "citation": "Computer Graphics Forum (PG2023), Oct. 2023.",
+    "venue": "Computer Graphics Forum · PG 2023",
+    "links": {
+      "Project": "https://elerac.github.io/strand_integration_page/"
+    },
+    "image": "../../images/strand_integration.png",
+    "selected": true
+  },
+  {
+    "title": "EpiScope: Optical Separation of Reflected Components by Rotation of Polygonal Mirror",
+    "authors": "Ryota Maeda, Shinsaku Hiura",
+    "citation": "SIGGRAPH Asia 2021 Technical Communications, Dec. 2021.",
+    "venue": "SIGGRAPH Asia 2021 · Technical Communications",
+    "links": {
+      "Project": "https://elerac.github.io/episcope/"
+    },
+    "image": "../../images/episcope_usage.jpg",
+    "selected": true
+  }
+]

@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ResearchEntry from './ResearchEntry.astro';
+
+type Book = Extract<CollectionEntry<'activities'>['data'], { books: unknown }>['books'][number];
+type Props =
+  | { paper: CollectionEntry<'papers'>['data']; featured?: boolean }
+  | { paper: Book; featured?: false };
+const { paper, featured } = Astro.props;
+const book = !('venue' in paper);
+const authorName = /(Ryota Maeda|前田涼汰)/;
+---
+<ResearchEntry kind={book ? 'book' : 'paper'} title={paper.title} links={paper.links} image={paper.image}>
+  <Fragment slot="label">{featured && <>{paper.venue}
+    {paper.presentation && <strong class="presentation"> {paper.presentation}</strong>}
+  </>}</Fragment>
+  <p lang={book ? 'ja' : undefined}>
+    {book && '分担執筆　'}
+    {paper.authors.split(authorName).map(part => authorName.test(part) ? <strong>{part}</strong> : part)}
+    {featured && paper.authors.includes('*') && <small> * Equal contribution</small>}
+  </p>
+  {!featured && <p class:list={['citation', { book }]} lang={book ? 'ja' : undefined}>{paper.citation}
+    {!book && paper.presentation && <strong class="presentation"> {paper.presentation}</strong>}
+  </p>}
+  {book && !!paper.editors?.length && (
+    <p class="editors" lang="ja">編者　{paper.editors.map((name, i, editors) =>
+      <span>{name}{i < editors.length - 1 && '、'}</span>)}</p>
+  )}
+</ResearchEntry>
+<style>
+  strong { white-space: nowrap; color: var(--ink); font-weight: 610 }
+  .presentation { color: var(--presentation); font-style: normal; margin-left: .45em; font-weight: 680 }
+  small { white-space: nowrap; margin-left: 6px }
+  .citation { color: var(--ink); font-style: italic; margin-top: 3px }
+  .citation.book { font-style: normal; word-break: keep-all; overflow-wrap: anywhere }
+  .editors { margin-top: 3px; font-size: .86rem }
+  .editors span { white-space: nowrap }
+  @media(max-width:670px) {
+    .citation.book { font-size: clamp(.84rem, 4.2vw, .925rem) }
+  }
+</style>

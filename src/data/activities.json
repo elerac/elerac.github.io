@@ -1,0 +1,263 @@
+[
+  {
+    "id": "talks",
+    "title": "Talks",
+    "entries": [
+      {
+        "text": "Ryota Maeda, \"Building Polarimetric Datasets for Rendering and Imaging\", Asiagraphics Workshop on Intelligent Graphics, SIGGRAPH Asia 2026, Dec. 2, 2026."
+      }
+    ]
+  },
+  {
+    "id": "Japanese Conference",
+    "title": "Japanese Conferences / 国内会議",
+    "entries": [
+      {
+        "text": "Yunseong Moon, Ryota Maeda, Suhyun Shin, Inseung Hwang, Youngchan Kim, Min H. Kim, Seung-Hwan Baek, \"Hyperspectral Polarimetric BRDFs of Real-world Materials\", Visual Computing 2026, IS1-3, Sep. 9, 2026.",
+        "presentation": "招待講演"
+      },
+      {
+        "text": "Suhyun Shin, Yunseong Moon, Ryota Maeda, David B. Lindell, Kiriakos N. Kutulakos, Seung-Hwan Baek, \"Broadband Hyperspectral 3D Imaging using Dispersed Structured Light\", Visual Computing 2026, IS1-4, Sep. 9, 2026.",
+        "presentation": "招待講演"
+      },
+      {
+        "text": "瀬尾大翔, 前田涼汰, 日浦慎作, \"光輸送行列を用いた照明条件推定に基づく実写のリライティング\", 画像の認識・理解シンポジウム(MIRU2026), IS2-033, Aug. 2026."
+      },
+      {
+        "text": "高橋悠汰, 久本直毅, 前田涼汰, 日浦慎作, \"BTFデータセット構築のための画像位置合わせの高精度化\", 画像の認識・理解シンポジウム(MIRU2026), IS3-037, Aug. 2026."
+      },
+      {
+        "text": "瀬尾大翔, 前田涼汰, 日浦慎作, \"光輸送行列を用いた照明条件推定に基づく実写のリライティング\", 情処研報 CVIM 246, May 2026."
+      },
+      {
+        "text": "高橋悠汰, 久本直毅, 前田涼汰, 日浦慎作, \"BTFデータセット構築のための画像位置合わせの高精度化\", 情処研報 CVIM 246, May 2026."
+      },
+      {
+        "text": "Ryota Maeda, Yunseong Moon, Seung-Hwan Baek, \"Event Ellipsometer: Event-based Mueller-Matrix Video Imaging\", 画像の認識・理解シンポジウム(MIRU2025), IT1-02, July 30, 2025.",
+        "presentation": "招待講演"
+      },
+      {
+        "text": "中田健太, 前田涼汰, 日浦慎作, \"光飛行時間の直接計測による関与媒体に対して頑健な振動計測\", 画像の認識・理解シンポジウム(MIRU2025), OS1A-02, July 2025.",
+        "presentation": "オーラル発表",
+        "award": "MIRUフロンティア賞"
+      },
+      {
+        "text": "前田涼汰, Seung-Hwan Baek, \"イベントカメラを用いた動的シーンに対する偏光反射特性の計測\", 画像の認識・理解シンポジウム(MIRU2024), IS2-013, Aug. 2024."
+      },
+      {
+        "text": "中田健太, 前田涼汰, 久本直毅, 山添大丈, 日浦慎作, \"光飛行時間の直接計測による関与媒体に対して頑健な振動計測の検討\", 画像の認識・理解シンポジウム(MIRU2024), IS2-016, Aug. 2024."
+      },
+      {
+        "text": "高良優太, 前田涼汰, 日浦慎作, \"符号化開口を装着したイベントカメラによる匿名性の高い行動認識\", 画像の認識・理解シンポジウム(MIRU2024), IS2-011, Aug. 2024."
+      },
+      {
+        "text": "久本直毅, 中田健太, 前田涼汰, 日浦慎作, \"単一光子検出器を用いた散乱媒体下でのNLOSイメージング\", 画像の認識・理解シンポジウム(MIRU2024), IS3-009, Aug. 2024."
+      },
+      {
+        "text": "有川尚輝, 前田涼汰, 日浦慎作, \"偏光計測系と分類器の同時最適化による材質認識\", 画像の認識・理解シンポジウム(MIRU2024), OS3-A-01, Aug. 2024.",
+        "presentation": "オーラル発表"
+      },
+      {
+        "text": "高良優太, 前田涼汰, 日浦慎作, \"符号化開口を装着したイベントカメラによる匿名性の高い行動認識\", 情処研報 CVIM 238, May 2024."
+      },
+      {
+        "text": "久本直毅, 中田健太, 前田涼汰, 日浦慎作, \"単一光子検出器を用いた散乱媒体下でのNLOSイメージング\", 情処研報 CVIM 238, May 2024."
+      },
+      {
+        "text": "有川尚輝, 前田涼汰, 日浦慎作, \"偏光計測系と分類器の同時最適化による材質認識\", 情処研報 CVIM 236, Jan. 2024."
+      },
+      {
+        "text": "前田涼汰, 日浦慎作, \"透視投影カメラと近接点光源を用いた双方向テクスチャ関数の計測\", Visual Computing (VC2023), Sep. 2023.",
+        "presentation": "ショートオーラル発表",
+        "award": "CGVI学生発表賞",
+        "links": {
+          "PDF": "https://drive.google.com/file/d/1d7-yUg5_2HkACUJgEpvVYG0p3QHNVVm5/view?usp=drive_link"
+        }
+      },
+      {
+        "text": "泥祐介, 前田涼汰, 日浦慎作, \"照明・観測方位の適応的サンプリングによるBRDF/BTFの効率的な取得\", Visual Computing (VC2023), Sep. 2023.",
+        "presentation": "ショートオーラル発表"
+      },
+      {
+        "text": "前田涼汰, 高山健志, 武富貴史, \"Refinement of Hair Geometry by Strand Integration\", 画像の認識・理解シンポジウム(MIRU2023), OS2A-L1, July 2023.",
+        "presentation": "ロングオーラル発表",
+        "award": "MIRU学生奨励賞"
+      },
+      {
+        "text": "中田健太，前田涼汰，日浦慎作, \"単一光子検出器を用いた表面下散乱のトランジェント偏光イメージング\", 画像の認識・理解シンポジウム(MIRU2023), OS6A-S3, July 2023.",
+        "presentation": "ショートオーラル発表"
+      },
+      {
+        "text": "中田健太，前田涼汰，日浦慎作, \"単一光子検出器を用いた表面下散乱のトランジェント偏光イメージング\", 情処研報 CVIM 234-20, May 2023.",
+        "award": "卒業論文セッション優秀賞"
+      },
+      {
+        "text": "前田涼汰, 日浦慎作, \"EpiScope: ポリゴンミラーの回転による光学的な反射成分分離\", 画像の認識・理解シンポジウム(MIRU2022), DS-1, July 2022.",
+        "award": "MIRUデモ発表賞"
+      },
+      {
+        "text": "赤松薫平，前田涼汰，日浦慎作, \"ライトトランスポートの計測に基づく一般照明下における映り込みの除去\", 画像の認識・理解シンポジウム(MIRU2022), IS-8, July 2022."
+      },
+      {
+        "text": "有川尚輝，前田涼汰，日浦慎作, \"カラー偏光反射特性の計測に基づく材質識別\", 画像の認識・理解シンポジウム(MIRU2022), IS-4, July 2022."
+      },
+      {
+        "text": "赤松薫平，前田涼汰，日浦慎作, \"ライトトランスポートの計測に基づく一般照明下における映り込みの除去\", 情処研報 CVIM 230-7, May 2022."
+      },
+      {
+        "text": "有川尚輝，前田涼汰，日浦慎作, \"カラー偏光反射特性の計測に基づく材質識別\", 情処研報 CVIM 230-8, May 2022."
+      },
+      {
+        "text": "前田涼汰, 日浦慎作, \"EpiScope: ポリゴンミラーの回転による光学的な反射成分分離\", 画像の認識・理解シンポジウム(MIRU2021), L1-1, July 2021.",
+        "presentation": "ロングオーラル発表",
+        "award": "MIRU優秀賞",
+        "links": {
+          "PDF": "https://drive.google.com/file/d/1Nby0clTALQeEXnu2iWDzYf-4RLmyPQla/view?usp=sharing"
+        }
+      },
+      {
+        "text": "野祐崇, 前田涼汰, 吉田竣亮, 吉木啓介, 日浦慎作, \"複屈折反射特性の計測に基づく材質識別\", 画像の認識・理解シンポジウム(MIRU2021), L5-1, July 2021.",
+        "presentation": "ロングオーラル発表",
+        "award": "MIRU学生奨励賞"
+      },
+      {
+        "text": "野祐崇, 前田涼汰, 吉木啓介, 日浦慎作, \"複屈折反射特性の計測に基づく材質識別\", 情処研報 CVIM 226-27, May 2021.",
+        "award": "卒業論文セッション最優秀賞"
+      },
+      {
+        "text": "前田涼汰, 日浦慎作, \"偏光面の回転方向を用いた金属物体の相互反射の除去\", 画像の認識・理解シンポジウム(MIRU2020), OS3-2A-4, Aug. 2020.",
+        "presentation": "ショートオーラル発表",
+        "links": {
+          "PDF": "https://drive.google.com/file/d/1GYRFK6lrjj_SPr73pe17I4DlTmkmJpMX/view?usp=sharing"
+        }
+      },
+      {
+        "text": "前田涼汰, 日浦慎作, \"偏光面の回転方向を用いた金属物体の相互反射の除去\", 情処研報 CVIM 222-15, May 2020.",
+        "award": "卒業論文セッション優秀賞",
+        "links": {
+          "PDF": "https://drive.google.com/open?id=1iesr06eUOEK2Cr-VHkeSe9ko5Ik_qvZD"
+        }
+      },
+      {
+        "text": "前田涼汰, 山田憲, 久保尋之, 向川康博, 日浦慎作, \"偏光Episcanによる金属物体の相互反射の除去\", 画像の認識・理解シンポジウム(MIRU2019), PS1-48, July 2019.",
+        "links": {
+          "PDF": "https://drive.google.com/file/d/1oSB0RUHZDii1yre7wpGJdTSvqS7qKGQH/view?usp=sharing"
+        }
+      },
+      {
+        "text": "前田涼汰, 山田憲, 久保尋之, 向川康博, \"偏光Episcanによる金属物体の相互反射の除去\", 情報処理学会第81回全国大会, 1V-03, Mar. 2019.",
+        "award": "学生奨励賞",
+        "links": {
+          "PDF": "https://drive.google.com/open?id=1udMzIx1vs8fOnJcrgqjk9tTDpnQ-HYMX"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Korean Conference",
+    "title": "Korean Conferences / 국내 학술대회",
+    "entries": [
+      {
+        "text": "이희우, 윤승우, 신수현, 료타 마에다, 백승환. \"고속 단일 카메라 기반 3 차원 편광 이미징\", 한국정보과학회 학술발표논문집, 37-39, July 2025."
+      },
+      {
+        "text": "Ryota Maeda, 백승환, \"이벤트 카메라를 이용한 동적 장면에 대한 편광 반사 특성 계측\", KCGS2024, July 2024."
+      }
+    ]
+  },
+  {
+    "id": "awards",
+    "title": "Awards / 受賞",
+    "entries": [
+      {
+        "text": "画像の認識・理解シンポジウム(MIRU2025), 2025/7/30.",
+        "award": "MIRUフロンティア賞"
+      },
+      {
+        "text": "Visual Computing (VC2023), 2023/9/18.",
+        "award": "CGVI学生発表賞"
+      },
+      {
+        "text": "画像の認識・理解シンポジウム(MIRU2023), 2023/7/28.",
+        "award": "MIRU学生奨励賞"
+      },
+      {
+        "text": "画像の認識・理解シンポジウム(MIRU2022), 2022/7/28.",
+        "award": "MIRUデモ発表賞"
+      },
+      {
+        "text": "画像の認識・理解シンポジウム(MIRU2021), 2021/7/30.",
+        "award": "MIRU優秀賞"
+      },
+      {
+        "text": "情報処理学会 CVIM研究会, 2020/5/15.",
+        "award": "卒論セッション優秀賞"
+      },
+      {
+        "text": "兵庫県立大学工学部電子情報工学コース卒業研究発表会, 2020/2/21.",
+        "award": "優秀発表賞"
+      },
+      {
+        "text": "情報処理学会第81回全国大会, 2019/3/14.",
+        "award": "学生奨励賞"
+      }
+    ]
+  },
+  {
+    "id": "scholarship and support",
+    "title": "Scholarships & Fellowships / 奨学金・フェローシップ",
+    "entries": [
+      {
+        "text": "次世代研究者挑戦的研究プログラム(SPRING), 2022/4 - 2024/3, 2025/4 - 2026/3. (ひょうご創生フェローシップからの移行)"
+      },
+      {
+        "text": "井植記念会 英才育成奨学金, 2022/4 - 2024/3, 2025/4 - 2026/3."
+      },
+      {
+        "text": "日本学生支援機構 大学院第一種奨学金「特に優れた業績による返還免除」(全額免除), 2022/5."
+      }
+    ]
+  },
+  {
+    "id": "book",
+    "title": "Book / 書籍",
+    "books": [
+      {
+        "title": "イマドキノ偏光CV",
+        "authors": "前田涼汰・日浦慎作",
+        "citation": "『コンピュータビジョン最前線 Summer\u00a02025』 共立出版、2025年6月",
+        "editors": ["井尻善久", "牛久祥孝", "片岡裕雄", "藤吉弘亘", "延原章平"],
+        "image": "../../images/cv_summer_2025.jpg",
+        "links": {
+          "Publisher": "https://www.kyoritsu-pub.co.jp/book/b10134461.html"
+        }
+      }
+    ]
+  },
+  {
+    "id": "misc",
+    "title": "Misc / その他",
+    "entries": [
+      {
+        "text": "前田涼汰, \"イベントカメラを用いた能動的偏光イメージング\", Vision, Graphics, and Sensing Workshop 2025, Apr. 2025.",
+        "award": "VGSW学生奨励賞"
+      },
+      {
+        "text": "前田涼汰, \"偏光画像処理ライブラリを作った話\", 第63回 コンピュータビジョン勉強会＠関東, Feb. 2025.",
+        "links": {
+          "Slides": "https://speakerdeck.com/elerac/pian-guang-hua-xiang-chu-li-raiburariwozuo-tutahua"
+        }
+      },
+      {
+        "text": "岩井翔真, 田上鈴奈, 前田涼汰, 岩崎芙由子, \"Mental Management is All You Need\", 画像の認識・理解シンポジウム(MIRU2022)若手プログラム, July 2022.",
+        "award": "優秀発表賞"
+      },
+      {
+        "text": "秋山諒, 福井宏祐, 前田涼汰, 國益良太, \"論文プレゼンテーション Non-line-of-sight Surface Reconstruction Using the Directional Light-cone Transform\", 画像の認識・理解シンポジウム(MIRU2020)若手プログラム, Aug. 2020.",
+        "links": {
+          "Slides": "https://speakerdeck.com/elerac/miru2020ruo-shou-puroguramu-non-line-of-sight-surface-reconstruction-using-the-directional-light-cone-transform"
+        }
+      }
+    ]
+  }
+]

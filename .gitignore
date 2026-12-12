@@ -8,3 +8,11 @@ CV/main.pdf
 CV/**/*.aux
 
 .DS_Store
+node_modules/
+dist/
+.astro/
+output/playwright/
+.playwright-cli/
+public/projects/
+public/CV/
+src/photography/*/series.json.tmp

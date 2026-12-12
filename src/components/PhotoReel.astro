@@ -1,0 +1,212 @@
+---
+import { Image } from 'astro:assets';
+import { photograph, type Work } from '../portfolio';
+import Icon from './Icon.astro';
+
+interface Props { photos: Work[]; cropY: Record<string, number> }
+const { photos, cropY } = Astro.props;
+const number = (n: number) => String(n).padStart(2, '0');
+---
+<section class="reel wrap" aria-label="Photography" aria-roledescription="carousel">
+  <div class="captions">
+    {photos.map(({ label, series, date }, i) => (
+      <p hidden={i !== 0}>
+        {label ?? series}
+        {date && <>{' '}<time datetime={date}>{date.slice(0, 4)}</time></>}
+      </p>
+    ))}
+  </div>
+  {photos.length > 1 && (
+    <div class="controls">
+      <div class="actions">
+        <button class="toggle" aria-label="Play slideshow">
+          <span class="play"><Icon name="play" size={16}/></span>
+          <span class="pause"><Icon name="pause" size={17}/></span>
+        </button>
+        <button class="prev" aria-label="Previous photograph"><Icon name="back" size={23}/></button>
+        <button class="next" aria-label="Next photograph"><Icon name="arrow" size={23}/></button>
+      </div>
+      <div class="position">
+        <span class="index" aria-hidden="true">01</span>
+        <div class="marks">
+          {photos.map(({ alt }, i) => (
+            <button aria-label={`Show photograph ${i + 1}: ${alt}`} aria-current={i === 0 ? 'true' : undefined}>
+              <span></span>
+            </button>
+          ))}
+        </div>
+        <span aria-hidden="true">{number(photos.length)}</span>
+      </div>
+      <span class="sr-only" role="status"></span>
+    </div>
+  )}
+  <div class="viewport">
+    <div class="track">
+      {photos.map(({ src, href, alt, key }, i) => (
+        <div class="frame" data-current={i === 0 || undefined}>
+          <a href={href} draggable="false" class:list={{ wide: cropY[key] != null && src.width > src.height }}
+            style={cropY[key] != null ? { '--focus-y': cropY[key] + '%' } : undefined}>
+            <Image src={src} alt={alt} draggable="false" width={Math.min(src.width, 2560)}
+              {...photograph}
+              sizes={src.width < src.height ? 'min(41vw, 66vh)' : 'min(91vw, 1560px)'}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'}/>
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import EmblaCarousel from 'embla-carousel';
+  import { bindArrowKeys } from '../gallery';
+
+  function initReel(root: HTMLElement) {
+    const toggle = root.querySelector<HTMLButtonElement>('.toggle');
+    if (!toggle) return;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const marks = [...root.querySelectorAll<HTMLButtonElement>('.marks button')];
+    const captions = root.querySelectorAll('.captions p');
+    const index = root.querySelector<HTMLElement>('.index')!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    const viewport = root.querySelector<HTMLElement>('.viewport')!;
+    root.toggleAttribute('data-ready', true);
+    const reel = EmblaCarousel(viewport, {
+      align: 'center', loop: true, containScroll: false, duration: 28, watchFocus: false,
+      breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
+    });
+    const frames = reel.slideNodes();
+    const links = frames.map(frame => frame.querySelector('a')!);
+
+    const play = (enabled: boolean) => {
+      root.toggleAttribute('data-playing', enabled);
+      toggle.setAttribute('aria-label', enabled ? 'Pause slideshow' : 'Play slideshow');
+    };
+
+    function select() {
+      const current = reel.selectedScrollSnap();
+      index.textContent = String(current + 1).padStart(2, '0');
+      const keepFocus = links.some(link => link.matches(':focus-visible'));
+      frames.forEach((frame, i) => {
+        frame.toggleAttribute('data-current', i === current);
+        captions[i].toggleAttribute('hidden', i !== current);
+        links[i].inert = i !== current;
+        marks[i].ariaCurrent = i === current ? 'true' : null;
+      });
+      if (keepFocus) links[current].focus({ preventScroll: true });
+      if (!root.hasAttribute('data-playing')) status.textContent = links[current].querySelector('img')!.alt;
+    }
+
+    // Embla disables looping if the strip is too short to fill the viewport.
+    function next() {
+      if (reel.canScrollNext()) reel.scrollNext();
+      else reel.scrollTo(0);
+    }
+
+    function move(step: -1 | 1) {
+      play(false);
+      if (step === 1) next();
+      else if (reel.canScrollPrev()) reel.scrollPrev();
+      else reel.scrollTo(frames.length - 1);
+    }
+
+    toggle.addEventListener('click', () => play(!root.hasAttribute('data-playing')));
+    root.querySelector('.prev')!.addEventListener('click', () => move(-1));
+    root.querySelector('.next')!.addEventListener('click', () => move(1));
+    bindArrowKeys(viewport, move);
+    marks.forEach((mark, i) => {
+      mark.addEventListener('click', () => {
+        play(false);
+        reel.scrollTo(i);
+      });
+    });
+    reel.on('select', select).on('reInit', select).on('pointerDown', () => play(false));
+    root.addEventListener('focusin', e => {
+      if (e.target instanceof Element && e.target.matches(':focus-visible')) play(false);
+    });
+    reduced.addEventListener('change', () => play(false));
+
+    // The active progress bar is also the timer. Freeze it when the reel is out of view.
+    root.querySelector('.marks')!.addEventListener('animationend', next);
+    let visible = false;
+    const updateVisibility = () => root.toggleAttribute('data-waiting', document.hidden || !visible);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .35;
+      updateVisibility();
+    }, { threshold: .35 }).observe(viewport);
+    document.addEventListener('visibilitychange', updateVisibility);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    play(!reduced.matches && !connection?.saveData);
+    select();
+  }
+
+  document.querySelectorAll<HTMLElement>('.reel').forEach(initReel);
+</script>
+
+<style>
+  .reel {
+    container-type: inline-size;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    row-gap: clamp(12px, 2svh, 22px); align-items: center;
+  }
+  .viewport { grid-area: 1 / 1 / 2 / -1; overflow: hidden }
+  .track {
+    display: flex; touch-action: pan-y pinch-zoom;
+    height: clamp(56.25cqw, var(--cover-height), 66.667cqw);
+  }
+  .frame { display: grid; place-items: center; flex: 0 0 100%; height: 100%; margin-right: 18px }
+  .frame a {
+    display: block; height: 100%; max-width: 100%; min-width: 0; min-height: 0;
+    user-select: none; touch-action: pan-y pinch-zoom;
+  }
+  .frame img { width: auto; height: 100%; object-fit: contain }
+  @media (min-width: 701px), (orientation: landscape) {
+    .frame .wide, .wide img { width: 100% }
+    .wide img { object-fit: cover; object-position: 50% var(--focus-y) }
+  }
+  .frame a:focus-visible { outline-offset: -3px }
+  .reel:not([data-ready]) .controls, .reel:not([data-ready]) .frame:not([data-current]) { visibility: hidden }
+  .captions { grid-area: 2 / 1; color: #ebe9e5; font: 380 clamp(1.22rem, 1.65vw, 1.55rem)/1.2 var(--serif); letter-spacing: -.02em }
+  .captions p { padding-top: .2em; text-wrap: pretty; overflow-wrap: anywhere }
+  time { margin-left: .75em; color: var(--muted); font: 400 .76rem/1 "Inter Variable", sans-serif; letter-spacing: .04em }
+  .controls { display: contents; color: var(--muted) }
+  .position { grid-area: 2 / 2; display: flex; align-items: center; gap: 16px; font-size: .76rem; font-variant-numeric: tabular-nums }
+  .index { color: white }
+  .controls button { display: grid; place-items: center; height: 44px; width: 44px }
+  .controls button:hover { color: white }
+  .actions { display: flex; grid-area: 2 / 3; justify-self: end; margin-right: -10px; gap: 6px }
+  .toggle { margin-right: 6px }
+  .toggle span { display: flex }
+  [data-playing] .play, .reel:not([data-playing]) .pause { display: none }
+  .marks { display: flex; width: clamp(120px, 10vw, 180px) }
+  .marks button { flex: 1; min-width: 0 }
+  .marks span { display: block; width: 100%; height: 1px; background: #515255 }
+  .marks button:hover span { background: #a4a4a4 }
+  .marks button:has(~ [aria-current]) span { background: #ececec }
+  .marks [aria-current] span::after { content: ''; display: block; height: 100%; background: white }
+  [data-playing] .marks [aria-current] span::after {
+    transform-origin: left; animation: advance 6s linear forwards;
+  }
+  [data-waiting] .marks [aria-current] span::after { animation-play-state: paused }
+  @keyframes advance { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+  @media (max-width: 700px) {
+    .reel { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px }
+    .track { height: 66.667cqw }
+    .captions { font-size: 1.125rem; padding-right: 6px }
+    time { font-size: .68rem; margin-left: .4em }
+    .position { grid-area: 3 / 1 / 4 / -1; font-size: .68rem; gap: 12px; margin-block: -12px }
+    .marks { flex: 1 }
+    .actions { grid-column: 2; gap: 0 }
+    .toggle { margin-right: 0 }
+  }
+  @media (max-width: 359px) {
+    time { display: block; margin: .3em 0 0 }
+  }
+  @media (orientation: landscape) and (max-height: 580px) {
+    .reel { row-gap: 6px }
+    .viewport { width: min(100%, var(--cover-height) * 16 / 9); justify-self: center }
+    .track { height: min(66.667cqw, var(--cover-height)) }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/newsreader';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import newsreader from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import '../styles/base.css';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  page: 'Research' | 'Publications & Activities' | 'Projects' | 'Photography';
+  description: string;
+  title?: string;
+  cover?: string;
+  noindex?: boolean;
+}
+const { page, description, title = page, cover, noindex } = Astro.props;
+const photography = page === 'Photography';
+const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site);
+const photoHome = canonical.pathname === '/photo.html';
+const Byline = photoHome ? 'h1' : 'span';
+const heading = photography ? `${title} — Ryota Maeda` : `${title} — Ryota Maeda / 前田 涼汰`;
+const links = photography
+  ? [
+      ['Series', '/photo/series.html'],
+      ['Archive', '/photo/archive.html'],
+      ['Research', '/'],
+    ]
+  : [['Home', '/'], ['Publications & Activities', '/publication.html'], ['Projects', '/make.html'], ['Photography', '/photo.html']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin="anonymous" />
+    <title>{heading}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    {cover && <meta property="og:image" content={new URL(cover, Astro.site)} />}
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body class:list={{ photography, 'photo-home': photoHome }}>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="masthead">
+      <nav class="wrap" aria-label={photography ? 'Photography' : 'Research'}>
+        {photography && <Byline class="byline">
+          <a href="/photo.html" aria-label="Ryota Maeda, photography home" aria-current={photoHome ? 'page' : undefined}>Ryota Maeda</a>
+        </Byline>}
+        {links.map(([label, href], i) => (
+          <a href={href} aria-current={canonical.pathname === href ? 'page'
+            : label === 'Series' && canonical.pathname.startsWith('/photo/') && canonical.pathname !== '/photo/archive.html' ? 'location' : undefined}>
+            {label}{i === links.length - 1 && <Icon name="out" size={15} />}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main id="content"><slot /></main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()}{!photography && ' Ryota Maeda'}</span>
+    </footer>
+  </body>
+</html>

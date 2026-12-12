@@ -1,0 +1,124 @@
+{
+  "title": "Astrophotography",
+  "japanese": "天体写真",
+  "order": 1,
+  "statement": "From star trails over Himeji Castle to a lunar eclipse photographed through a telescope.",
+  "cover": "power-lines",
+  "photos": [
+    {
+      "id": "trails",
+      "src": "./trails.jpg",
+      "caption": "Star Trails, Himeji Castle",
+      "location": "Himeji Castle",
+      "date": "2017-11-20",
+      "time": "23:27",
+      "alt": "Star trails form concentric arcs above Himeji Castle, lit up against the night sky.",
+      "notes": "Exposure stacking (Lighten blend mode)",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24
+      }
+    },
+    {
+      "id": "observer",
+      "src": "./observer.jpg",
+      "caption": "Astrophotographer",
+      "subject": "Stargazer",
+      "date": "2018-03-12",
+      "time": "01:06",
+      "alt": "A photographer stands beside a tripod, silhouetted against a starry sky.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 14mm F1.8 DG HSM",
+        "focalLength": 14,
+        "aperture": 1.8,
+        "shutter": "30",
+        "iso": 4000
+      }
+    },
+    {
+      "id": "power-lines",
+      "src": "./power-lines.jpg",
+      "caption": "The Milky Way, Shikoku Karst",
+      "location": "Shikoku Karst",
+      "date": "2016-09-21",
+      "time": "19:41",
+      "alt": "Power lines cross the bright band of the Milky Way above Shikoku Karst.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "25",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "pines",
+      "src": "./pines.jpg",
+      "caption": "Tonomine Kogen",
+      "location": "Tonomine Kogen",
+      "date": "2017-04-28",
+      "time": "23:43",
+      "alt": "The Milky Way stretches across the sky above a row of trees at Tonomine Kogen.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24,
+        "aperture": 1.6,
+        "shutter": "20",
+        "iso": 3200
+      }
+    },
+    {
+      "id": "bridge",
+      "src": "./bridge.jpg",
+      "caption": "テクノの宙に",
+      "subject": "Footbridge at Night",
+      "date": "2015-09-18",
+      "time": "21:03",
+      "alt": "The illuminated railings of a footbridge lead toward a lone figure beneath the Milky Way.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "20",
+        "iso": 2000
+      }
+    },
+    {
+      "id": "streak",
+      "src": "./streak.jpg",
+      "caption": "Perseids",
+      "subject": "Perseid Meteor",
+      "date": "2016-08-13",
+      "time": "01:44",
+      "alt": "A Perseid meteor leaves a bright diagonal streak between clouds.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "8",
+        "iso": 6400
+      }
+    },
+    {
+      "id": "moon",
+      "src": "./moon.jpg",
+      "caption": "Lunar Eclipse",
+      "subject": "Lunar Eclipse",
+      "date": "2014-10-08",
+      "time": "20:15",
+      "alt": "The eclipsed Moon glows copper red, with a bright crescent along its upper left edge.",
+      "capture": {
+        "camera": "Canon EOS Kiss X7",
+        "telescope": "Takahashi TOA-130",
+        "shutter": "10",
+        "iso": 200
+      }
+    }
+  ]
+}

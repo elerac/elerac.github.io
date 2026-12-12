@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Links from '../components/Links.astro';
+import { ordered } from '../collections';
+
+const projects = await ordered('projects');
+const categories = [
+  ['imaging', 'Computational Imaging'],
+  ['rendering', 'Rendering & Fabrication'],
+  ['hardware', 'Hardware & Prototypes'],
+] as const;
+---
+<Site page="Projects" description="Computational imaging, rendering, fabrication and hardware projects by Ryota Maeda.">
+  <script is:inline>
+    if (location.hash === '#software') location.replace('/#software');
+  </script>
+  <div class="wrap">
+    <h1 class="page-title" id="make">Projects</h1>
+    <nav aria-label="Project categories">
+      {categories.map(([id, label]) => <a href={'#' + id}>{label}</a>)}
+    </nav>
+    <div id="experiments">
+      {categories.map(([id, label]) => <section id={id}>
+        <h2>{label}</h2>
+        <div class="works">
+          {projects.filter(({ data }) => data.category === id).map(({ data }) => <article>
+            <Image src={data.image} widths={[360, 720, 960]} sizes="(max-width: 600px) 90vw, 360px" alt={data.title}/>
+            <h3>{Object.values(data.links).length
+              ? <a href={Object.values(data.links)[0]}>{data.title}</a>
+              : data.title}</h3>
+            <p>{data.description}</p>
+            <Links links={data.links}/>
+          </article>)}
+        </div>
+      </section>)}
+    </div>
+  </div>
+</Site>
+<style>
+  h2 { margin-bottom: 22px }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: .93rem; margin-bottom: 48px }
+  section + section { margin-top: 64px }
+  h3 a { color: inherit }
+  h3 a:hover { color: var(--accent) }
+  .works { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(285px,100%),1fr)); gap: 46px 28px }
+  img { width: 100%; aspect-ratio: 3/2; object-fit: contain; background: #f6f7f8; border-radius: 5px }
+  h3 { margin: 18px 0 7px }
+  p { font-size: .93rem }
+</style>

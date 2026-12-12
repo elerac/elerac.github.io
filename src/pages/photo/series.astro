@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import SeriesMeta from '../../components/SeriesMeta.astro';
+import { getSeries, thumbnail, type Work } from '../../portfolio';
+
+const series = await getSeries();
+function thumbnails(cover: Work, works: Work[]) {
+  const others = works.filter(work => work.id !== cover.id);
+  if (others.length <= 2) return [cover, ...others];
+  return [cover, others[0], others[others.length - 1]];
+}
+---
+<Site page="Photography" title="Series" description="Photographic series by Ryota Maeda.">
+  <div class="wrap">
+    <div class="gallery-heading">
+      <h1 class="gallery-title">Series</h1>
+    </div>
+    <div class="albums">
+      {series.map(({ url, cover, title, works, period }, index) => (
+        <a href={url} aria-label={'View series: ' + title}>
+          <div class="cover">
+            {thumbnails(cover, works).map(({ src, alt }, i) => (
+              <Image src={src} alt={alt} {...thumbnail}
+                sizes={i === 0 ? '(max-width: 700px) 60vw, min(30vw, 480px)' : 'auto, (max-width: 700px) 30vw, min(15vw, 240px)'}
+                priority={index === 0 && i === 0}/>
+            ))}
+          </div>
+          <SeriesMeta period={period} count={works.length}/>
+          <h2>{title} <Icon name="arrow" size={21}/></h2>
+        </a>
+      ))}
+    </div>
+  </div>
+</Site>
+<style>
+  .albums { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 54px clamp(20px,2.4vw,42px) }
+  .cover {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr);
+    gap: 4px 6px; aspect-ratio: 9/4; margin-bottom: 22px;
+  }
+  .cover img { width: 100%; height: 100%; object-fit: contain; background: #08090a }
+  .cover img:first-child:nth-last-child(3) { grid-area: 1 / 1 / 3 / 3 }
+  .albums a:hover { text-decoration: none }
+  .albums a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px }
+  .albums h2 {
+    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+    margin-top: 10px; font: 400 clamp(1.5rem, 2.1vw, 2rem)/1.15 var(--serif); letter-spacing: -.02em;
+  }
+  .albums :global(svg) { flex-shrink: 0 }
+  @media(max-width: 1020px) {
+    .albums { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  }
+  @media(max-width: 700px) {
+    .albums { grid-template-columns: 1fr; gap: 44px }
+    .cover { margin-bottom: 14px }
+    .albums h2 { margin-top: 7px }
+  }
+</style>

@@ -1,0 +1,160 @@
+[
+  {
+    "title": "3D Printing",
+    "description": "I designed parts in Fusion 360 and printed them on a 3D printer.",
+    "image": "../../images/macbook_stand.jpg",
+    "links": {
+      "Thingiverse": "https://www.thingiverse.com/elerac"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "Light Transport Matrix Acquisition",
+    "description": "I measured a scene’s light transport matrix and used it to relight the scene.",
+    "image": "../../images/light-transport.jpg",
+    "links": {
+      "GitHub": "https://github.com/elerac/LightTransportMatrix-Acquisition"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "BTF Rendering",
+    "description": "A Python plugin for Mitsuba 2 that renders fabrics and stone using measured bidirectional texture functions from the University of Bonn.",
+    "image": "../../images/cloth_wool.jpg",
+    "links": {
+      "GitHub": "https://github.com/elerac/btf-rendering"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "Ray Tracing in C++",
+    "description": "A ray tracer with image-based lighting, diffuse and specular reflections, glass, textures, measured MERL materials and transient rendering.",
+    "image": "../../images/merl_brdf.jpg",
+    "links": {
+      "GitHub": "https://github.com/elerac/raytracer",
+      "Video": "https://youtu.be/Iu2iSUdv66A"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "STL Creator",
+    "description": "A mesh editor for ASCII STL files that creates basic shapes and supports scaling, translation and rotation.",
+    "image": "../../images/stl-creator.jpg",
+    "links": {
+      "GitHub": "https://github.com/elerac/stl-creator"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "Polarization Imaging",
+    "description": "Visualizing the degree and angle of linear polarization and separating reflections with a polarization camera.",
+    "image": "../../images/20191230232640.png",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2020/01/02/023602",
+      "Video": "https://youtu.be/n6TX_-ksTIM"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "Pattern-Changing Object",
+    "description": "A multi-material 3D print that displays four different patterns as the viewing angle changes.",
+    "image": "../../images/pattern_change_3d_print.jpg",
+    "links": {
+      "Thingiverse": "https://www.thingiverse.com/thing:6283379"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "Scattering in Wax",
+    "description": "I measured the scattering properties of wax with a dipole model and rendered the material using those measurements.",
+    "image": "../../images/scattering-in-wax.jpg",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2019/10/21/123447"
+    },
+    "category": "rendering"
+  },
+  {
+    "title": "Mirror Ball Panoramas",
+    "description": "Converting a photograph of a reflective sphere into a panoramic image.",
+    "image": "../../images/20181222202502.jpg",
+    "links": {
+      "GitHub": "https://github.com/elerac/ProbePanorma-Converter"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "Depth of Field from a Focal Stack",
+    "description": "Combining images focused at different distances to adjust the amount of blur after shooting.",
+    "image": "../../images/20181106012837.jpg",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/11/06/144710"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "EF Lens Control with Arduino",
+    "description": "An Arduino controls focus and aperture through the electrical contacts of an EF lens.",
+    "image": "../../images/ef-lens-control.jpg",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/09/22/232827"
+    },
+    "category": "hardware"
+  },
+  {
+    "title": "Diffraction Grating Spectrometer",
+    "description": "I built a spectrometer with a transmission grating and photographed the spectra of halogen and fluorescent lamps.",
+    "image": "../../images/20190219234706.png",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2019/02/20/004931"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "Lambertian Photometric Stereo",
+    "description": "Estimating surface normals and albedo from images taken under different lighting.",
+    "image": "../../images/20181227145815.png",
+    "links": {
+      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/07/14/121630"
+    },
+    "category": "imaging"
+  },
+  {
+    "title": "Handmade Planetarium",
+    "description": "I worked on the electronics and embedded systems of a projector built by the University of Hyogo astronomy club in 2017.",
+    "image": "../../images/planetarium.jpg",
+    "links": {},
+    "category": "hardware"
+  },
+  {
+    "title": "Wireless Robot",
+    "description": "A robot operated remotely using an XBee wireless controller.",
+    "image": "../../images/camrobo.jpg",
+    "links": {},
+    "category": "hardware"
+  },
+  {
+    "title": "Kitchen Timer",
+    "description": "A simple timer that sounds a buzzer when the time is up.",
+    "image": "../../images/kitchen_timer.jpg",
+    "links": {},
+    "category": "hardware"
+  },
+  {
+    "title": "Crawler Robot",
+    "description": "A tracked robot that uses a distance sensor to detect walls and steps.",
+    "image": "../../images/crawler_robot.jpg",
+    "links": {
+      "Video": "https://youtu.be/9TSpQMcDfkc"
+    },
+    "category": "hardware"
+  },
+  {
+    "title": "Virtual Space Travel in 3D",
+    "description": "I built a stereoscopic space simulator for astronomy outreach using Mitaka and two pairs of polarized projectors.",
+    "image": "../../images/mitaka-3D.jpg",
+    "links": {
+      "Mitaka": "https://4d2u.nao.ac.jp/html/program/mitaka/index_E.html"
+    },
+    "category": "hardware"
+  }
+]

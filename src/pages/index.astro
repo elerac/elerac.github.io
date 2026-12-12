@@ -1,0 +1,142 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Paper from '../components/Paper.astro';
+import ResearchEntry from '../components/ResearchEntry.astro';
+import { ordered } from '../collections';
+import portrait from '../../images/rmaeda2026-3-1x1_s.jpg';
+import postechCampus from '../../images/postech-research-stay.jpg';
+import { software } from '../data/software';
+
+const papers = (await ordered('papers')).filter(({ data }) => data.selected);
+const profiles = [
+  ['email', 'Email', 'mailto:maeda.ryota.elerac@gmail.com'],
+  ['cv', 'CV', '/CV/cv_ryota_maeda.pdf'],
+  ['scholar', 'Google Scholar', 'https://scholar.google.com/citations?user=vjEc3A8AAAAJ'],
+  ['github', 'GitHub', 'https://github.com/elerac'],
+  ['orcid', 'ORCID', 'https://orcid.org/0000-0002-2407-5520'],
+  ['linkedin', 'LinkedIn', 'https://www.linkedin.com/in/ryota-maeda-elerac/'],
+] as const;
+const history = [
+  ['Apr 2026 – Present', 'Postdoctoral researcher, Computer Graphics Lab, POSTECH'],
+  ['Mar 2024 – Feb 2025', 'Visiting student, Computational Imaging Group, POSTECH'],
+  ['Aug 2022 – Oct 2023', 'CyberAgent AI Lab, intern through September 2022 and then part-time staff'],
+  ['Apr 2020 – Mar 2026', 'Graduate School of Engineering, University of Hyogo'],
+  ['Apr 2019 – Mar 2026', 'Visual Media Engineering Lab (Hiura Lab), University of Hyogo'],
+  ['Aug – Sep 2018', 'Intern, Optical Media Interface Lab (Mukaigawa Lab), NAIST'],
+  ['Apr 2016 – Mar 2020', 'School of Engineering, University of Hyogo'],
+];
+---
+<Site page="Research" description="Ryota Maeda is a postdoctoral researcher at POSTECH working on computer vision, computer graphics and computational imaging."
+  cover={(await getImage({ src: portrait, width: 640, format: 'jpg' })).src}>
+  <div class="wrap">
+    <section class="intro" aria-labelledby="name">
+      <div class="name">
+        <h1 id="name">Ryota Maeda <span lang="ja">前田 涼汰</span></h1>
+        <p>Postdoctoral Researcher <span>·</span> <a href="https://www.postech.ac.kr/eng/index.do">POSTECH</a></p>
+      </div>
+      <Image class="portrait" src={portrait} widths={[240,420,600]} sizes="(max-width: 700px) 24vw, 270px" alt="Ryota Maeda" priority />
+      <div class="bio">
+        <p>I build cameras and algorithms to study how light changes as it interacts with materials. My research focuses on polarization imaging for computer vision and graphics.</p>
+        <p>I work with Prof. <a href="https://www.shbaek.com/seung-hwan">Seung-Hwan Baek</a> in the <a href="https://cg.postech.ac.kr/">Computer Graphics Lab</a> at POSTECH. I received my Ph.D. in Engineering from the <a href="https://www.u-hyogo.ac.jp/english/index.html">University of Hyogo</a> in 2026, advised by Prof. <a href="https://vislab.jp/hiura/index-e.html">Shinsaku Hiura</a>.</p>
+        <div class="profiles" id="external-links">
+          {profiles.map(([icon, label, href]) =>
+            <a href={href}><Icon name={icon} size={18}/>{label}</a>)}
+        </div>
+      </div>
+    </section>
+    <section id="research">
+      <div class="section-head">
+        <h2>Selected Research</h2>
+        <a class="more" href="/publication.html" aria-label="See all publications">
+          <span>See all<span class="subject"> publications</span></span>
+          <Icon name="arrow"/>
+        </a>
+      </div>
+      {papers.map(({ data }) => <Paper paper={data} featured />)}
+    </section>
+    <section id="software" aria-labelledby="software-heading">
+      <div class="section-head">
+        <h2 id="software-heading">Software</h2>
+      </div>
+      {software.map(({ id, title, image, links, description }) => (
+        <ResearchEntry kind="software" id={id} title={title} image={image} links={links}>
+          <Fragment slot="label">Open-source software · Python</Fragment>
+          <p>{description}</p>
+        </ResearchEntry>
+      ))}
+    </section>
+    <section class="detail" id="article" aria-labelledby="article-heading">
+      <h2 class="section-head" id="article-heading">Article</h2>
+      <ResearchEntry
+        kind="article"
+        title="A Year of Research at POSTECH"
+        image={postechCampus}
+        links={{
+          'Read in Japanese': 'https://note.com/elerac/n/nbef465b7251c',
+          'Read in Korean': 'https://postech.ac.kr/kor/newscenter/university-blog.do?mode=view&articleNo=35775',
+        }}
+      >
+        <p>My experience as a visiting PhD student in South Korea, from arranging the research stay to working in the lab and living in Pohang.</p>
+      </ResearchEntry>
+    </section>
+    <section class="detail" id="background">
+      <h2 class="section-head">Background</h2>
+      <dl>{history.map(([date, text]) => <div><dt>{date}</dt><dd>{text}</dd></div>)}</dl>
+    </section>
+    <section class="detail" id="contact">
+      <h2 class="section-head">Contact</h2>
+      <p><a href={profiles[0][2]}>maeda.ryota.elerac@gmail.com</a></p>
+    </section>
+  </div>
+</Site>
+<style>
+  .intro { display:grid; grid-template-columns: 1fr 26%; grid-template-rows: auto 1fr; gap: 20px 7%; padding: clamp(48px,5vw,78px) 0 clamp(60px,6vw,92px) }
+  .name h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px clamp(16px, 1.8vw, 24px) }
+  .name span[lang] { font: 500 .58em/1.2 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, serif; letter-spacing: .06em; white-space: nowrap }
+  .name p { font-weight: 500; color: var(--text); font-size: 1.2rem; margin-top: 6px; letter-spacing: -.015em }
+  .name p span { margin-inline: 4px; color: var(--muted) }
+  .portrait { grid-column: 2; grid-row: 1/3; align-self: center; border-radius: 9px; width: 100% }
+  .bio { font-size: 1.035rem; line-height: 1.72; letter-spacing: -.005em }
+  .bio p { text-wrap: pretty }
+  .bio a { white-space: nowrap }
+  .bio p + p { margin-top: 12px }
+  .profiles { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 23px; margin-top: 25px }
+  .profiles a { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 500; font-size: .9rem }
+  .profiles a:hover { color: var(--accent) }
+  #software, .detail { margin-top: clamp(44px, 5vw, 68px) }
+  .detail > :is(dl, p) { border-top: 1px solid var(--line); padding-top: 26px }
+  dl, dd { margin: 0 }
+  dl div { display: grid; grid-template-columns: 26% 1fr; gap: clamp(24px,3vw,40px); align-items: baseline; font-size: .94rem }
+  dl div + div { margin-top: 15px }
+  dt { color: var(--muted); font-size: .87rem; font-variant-numeric: tabular-nums }
+  @media (max-width: 940px) {
+    .intro { column-gap: 5% }
+    .portrait { align-self: start }
+  }
+  @media (max-width: 760px) {
+    dl div { grid-template-columns: 1fr; gap: 1px }
+  }
+  @media (max-width: 700px) {
+    .intro { padding: 36px 0 52px; align-items: center; grid-template-columns: 1fr 24%; gap: 22px 3% }
+    .name h1 { font-size: clamp(1.85rem,8vw,2.75rem) }
+    .name span[lang] { flex-basis: 100%; font-size: clamp(1.3rem, 5.6vw, 1.65rem) }
+    .name p { font-size: clamp(.76rem,3.1vw,1rem); margin-top: 10px }
+    .name p span { margin-inline: 0 }
+    .bio { grid-column: 1/-1; font-size: .96rem }
+    .portrait { grid-row: 1; align-self: center }
+    .profiles { gap: 14px 18px }
+    .profiles a { font-size: .85rem }
+  }
+  @media (max-width: 470px) {
+    #research h2 { font-size: clamp(1.56rem, 7.65vw, 1.95rem) }
+    #research .more { font-size: .9rem; gap: .28rem }
+    #research .subject { display: none }
+  }
+  @media (max-width: 350px) {
+    #article :global(.links a) { font-size: .86rem }
+    .name p span { display: none }
+    .name p a { display: block }
+  }
+</style>

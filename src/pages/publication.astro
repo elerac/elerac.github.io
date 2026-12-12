@@ -1,0 +1,129 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Paper from '../components/Paper.astro';
+import Links from '../components/Links.astro';
+import { ordered } from '../collections';
+
+const papers = await ordered('papers');
+const activities = (await ordered('activities')).map(({ id, data }) => ({ id, ...data }));
+const groups = [
+  { id: 'International Journal and Conference', title: 'International Conferences & Journals', entries: papers.filter(p => !p.data.preprint) },
+  { id: 'Preprint', title: 'Preprints', entries: papers.filter(p => p.data.preprint) },
+].filter(group => group.entries.length);
+---
+<Site page="Publications & Activities" description="Ryota Maeda’s publications, conference presentations, talks, awards, fellowships and book chapters.">
+  <div class="wrap">
+    <div class="page-title">
+      <h1 id="publication">Publications &amp; Activities</h1>
+      <div class="filter" hidden>
+        <label>
+          <Icon name="search" size={19}/>
+          <input type="search" placeholder="Search by keyword or year" aria-label="Search publications and activities" />
+        </label>
+        <span class="matches" role="status"></span>
+      </div>
+    </div>
+    <div class="layout">
+      <nav aria-label="Publication and activity categories">
+        {[...groups, ...activities].map(({ id, title }) =>
+          <a href={'#' + encodeURIComponent(id)}>{title.split(' / ')[0]}</a>)}
+      </nav>
+      <div class="entries">
+        <p id="empty" hidden>No matches. <button type="button">Clear search</button></p>
+        {groups.map(({ id, title, entries }) => <section id={id}>
+          <h2>{title}</h2>
+          {entries.map(({ data }) => <Paper paper={data}/>)}
+        </section>)}
+        {activities.map(group => <section id={group.id}>
+          <h2>{group.title}</h2>
+          {'books' in group ? group.books.map(book => <Paper paper={book}/>) : (
+            <ul>{group.entries.map(entry => <li>
+              {group.id === 'awards' && entry.award && <span class="award-title" lang="ja">{entry.award}</span>}
+              {entry.text}
+              {entry.presentation && <>&ensp;<strong class="presentation" lang="ja">{entry.presentation}</strong></>}
+              {entry.award && group.id !== 'awards' && (
+                <>&ensp;<strong class="award" lang="ja"><Icon name="medal" size={17}/>{entry.award}</strong></>
+              )}
+              {entry.links && <>&ensp;<Links links={entry.links}/></>}
+            </li>)}</ul>
+          )}
+        </section>)}
+      </div>
+    </div>
+    <a class="more" href="#publication">Back to top ↑</a>
+  </div>
+</Site>
+<script>
+  const filter = document.querySelector<HTMLElement>('.filter')!;
+  const input = filter.querySelector('input')!;
+  const matches = filter.querySelector<HTMLElement>('.matches')!;
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+  const links = document.querySelectorAll<HTMLAnchorElement>('.layout nav a');
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[.,:*()]/g, ' ');
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.entries section'), section => ({
+    section,
+    entries: Array.from(section.querySelectorAll<HTMLElement>('article, li'), el => ({
+      el, text: normalize(el.textContent ?? ''),
+    })),
+  }));
+
+  function search() {
+    const query = normalize(input.value).trim().split(/\s+/);
+    let total = 0;
+    sections.forEach(({ section, entries }, i) => {
+      let count = 0;
+      for (const { el, text } of entries) {
+        el.hidden = !query.every(term => text.includes(term));
+        if (!el.hidden) count++;
+      }
+      links[i].hidden = section.hidden = count === 0;
+      total += count;
+    });
+    empty.hidden = total > 0;
+    matches.textContent = input.value.trim() ? total + (total === 1 ? ' result' : ' results') : '';
+  }
+  filter.hidden = false;
+  input.addEventListener('input', search);
+  empty.querySelector('button')!.onclick = () => {
+    input.value = '';
+    search();
+    input.focus();
+  };
+  window.addEventListener('pageshow', search);
+</script>
+<style>
+  .page-title { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between }
+  h1 { word-spacing: .075em }
+  .filter { position: relative; width: min(100%, 320px) }
+  label { display: flex; align-items: center; padding: 0 14px; gap: 10px; color: var(--muted); border: 1px solid #c7cfd9; border-radius: 6px }
+  input { background: transparent; border: none; padding-block: 11px; color: var(--ink); width: 100%; font: inherit; font-size: .925rem }
+  input:focus-visible { outline: none }
+  label:focus-within { outline: 2px solid var(--accent) }
+  .matches { color: var(--muted); position: absolute; top: 100%; left: 0; font-size: .8rem }
+  button { color: var(--accent); text-decoration: underline }
+  .more { justify-content: end; margin-top: 18px }
+  .layout { display: grid; grid-template-columns: 195px minmax(0,1fr); gap: 5% }
+  nav { display: flex; flex-direction: column; gap: 13px; align-self: start; position: sticky; top: 32px; font-size: .9rem; line-height: 1.4 }
+  nav a { color: var(--muted) }
+  nav a:hover { color: var(--accent) }
+  section:not([hidden]) ~ section { margin-top: 56px }
+  h2 { font-size: 1.95rem; margin-bottom: 18px }
+  ul { list-style: none; padding: 0; font-size: .95rem }
+  li { padding: 16px 0; border-top: 1px solid var(--line) }
+  li strong { display: inline-block; max-width: 100%; font-size: .9rem; font-weight: 650 }
+  li :global(.links) { display: inline-flex; margin-top: 0 }
+  .presentation { color: var(--presentation) }
+  .award { color: var(--award) }
+  .award :global(svg) { margin-right: 4px; vertical-align: -.2em }
+  .award-title { display: block; margin-bottom: 3px }
+  @media(max-width: 980px) {
+    input { font-size: 1rem }
+    .filter { width: 100% }
+    .page-title { padding-bottom: 32px }
+    .layout { display: block }
+    nav { position: static; flex-flow: row wrap; gap: 8px 18px; margin-bottom: 40px }
+    nav a { color: var(--accent) }
+  }
+  @media print { .filter, nav, .more { display: none } .layout { display: block } }
+</style>

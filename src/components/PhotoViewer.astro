@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog aria-label="Enlarged photograph">
+  <div class="viewport" tabindex="0" role="group" aria-label="Photograph"></div>
+  <form method="dialog">
+    <button type="button" class="zoom">Zoom in</button>
+    <button>Close <Icon name="close" size={17}/></button>
+  </form>
+</dialog>
+<script>
+  const stage = document.querySelector<HTMLElement>('.light-table')!;
+  const expand = document.querySelector<HTMLButtonElement>('.expand')!;
+  const dialog = document.querySelector('dialog')!;
+  const viewport = dialog.querySelector<HTMLElement>('.viewport')!;
+  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  let image: HTMLImageElement;
+  let width: number;
+  let ratio: number;
+  let zoomed = false;
+  let focusX = .5;
+  let focusY = .5;
+
+  function fittedWidth(element: HTMLElement) {
+    return Math.min(width, element.clientWidth, element.clientHeight * ratio);
+  }
+
+  function render() {
+    if (!dialog.open) return;
+    const fit = fittedWidth(viewport);
+    zoom.hidden = fit >= width;
+    zoom.textContent = zoomed ? 'Fit to screen' : 'Zoom in';
+    const size = Math.min(width, fit * (zoomed ? 2 : 1));
+    image.style.width = size + 'px';
+    viewport.scrollLeft = size * focusX - viewport.clientWidth / 2;
+    viewport.scrollTop = size / ratio * focusY - viewport.clientHeight / 2;
+  }
+
+  function openViewer(event: MouseEvent) {
+    const print = stage.querySelector<HTMLAnchorElement>('.print')!;
+    const original = print.querySelector('img')!;
+    width = Number(original.getAttribute('width'));
+    ratio = width / Number(original.getAttribute('height'));
+    // Zoom around the tapped detail, accounting for any letterboxing.
+    const rect = original.getBoundingClientRect();
+    const displayed = fittedWidth(original);
+    const fromImage = event.currentTarget === stage && event.detail > 0;
+    focusX = fromImage ? .5 + (event.clientX - rect.left - rect.width / 2) / displayed : .5;
+    focusY = fromImage ? .5 + (event.clientY - rect.top - rect.height / 2) * ratio / displayed : .5;
+    if (image?.src !== print.href) {
+      image = new Image();
+      image.draggable = false;
+      image.alt = original.alt;
+      image.src = print.href;
+      image.style.aspectRatio = String(ratio);
+      viewport.replaceChildren(image);
+    }
+    dialog.showModal();
+    // A landscape photograph often already fills the width of a phone.
+    zoomed = fittedWidth(viewport) < width && fittedWidth(viewport) <= displayed * 1.05;
+    render();
+  }
+
+  expand.hidden = false;
+  expand.addEventListener('click', openViewer);
+  stage.addEventListener('click', event => {
+    if (!(event.target instanceof Element && event.target.closest('.print'))) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openViewer(event);
+  });
+  zoom.addEventListener('click', () => {
+    zoomed = !zoomed;
+    render();
+    viewport.focus({ preventScroll: true });
+  });
+  // Touch and trackpads scroll natively. A mouse can also drag the enlarged photo.
+  let drag: { x: number; y: number; left: number; top: number } | undefined;
+  let moved = false;
+  viewport.addEventListener('pointerdown', event => {
+    moved = false;
+    if (!zoomed || event.pointerType !== 'mouse' || event.button !== 0) return;
+    viewport.setPointerCapture(event.pointerId);
+    drag = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    viewport.scrollTo(drag.left - dx, drag.top - dy);
+  });
+  viewport.addEventListener('lostpointercapture', () => { drag = undefined; });
+  viewport.addEventListener('click', () => { if (!moved) dialog.close(); });
+  new ResizeObserver(render).observe(viewport);
+</script>
+<style>
+  :global(html:has(dialog[open])) { overflow: hidden }
+  dialog {
+    max-width: none; max-height: none; width: 100%; height: 100%;
+    margin: 0; padding: 0; background: #060606; border: none;
+  }
+  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto }
+  .viewport { display: flex; overflow: auto; overscroll-behavior: contain; cursor: zoom-out }
+  .viewport:focus-visible { outline-offset: -2px }
+  .viewport :global(img) { flex: none; max-width: none; margin: auto }
+  form, button { display: flex; align-items: center; justify-content: center }
+  form { gap: 20px; padding-bottom: env(safe-area-inset-bottom) }
+  button { gap: 8px; font-size: .87rem; color: var(--text); padding: 14px 12px }
+  button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em }
+</style>

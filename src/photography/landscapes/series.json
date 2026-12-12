@@ -1,0 +1,76 @@
+{
+  "title": "From Ridge to Leaf",
+  "japanese": "稜線から一枚の葉へ",
+  "order": 2,
+  "statement": "The series begins with a mountain ridge above the clouds and ends with a close-up of maple leaves in autumn.",
+  "cover": "hills",
+  "photos": [
+    {
+      "id": "clouds",
+      "src": "./clouds.jpg",
+      "caption": "Takeda Castle",
+      "location": "Takeda Castle",
+      "date": "2017-09-19",
+      "time": "06:35",
+      "alt": "The ruins of Takeda Castle rise above a layer of clouds in the early morning light.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "Canon EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 10,
+        "shutter": "1/160",
+        "iso": 100
+      }
+    },
+    {
+      "id": "hills",
+      "src": "./hills.jpg",
+      "caption": "Akiyoshidai Plateau",
+      "location": "Akiyoshidai Plateau",
+      "date": "2018-09-27",
+      "time": "17:36",
+      "alt": "Low sunlight casts long shadows across the green hills of Akiyoshidai Plateau.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "Canon EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 11,
+        "shutter": "1/100",
+        "iso": 100
+      }
+    },
+    {
+      "id": "canopy",
+      "src": "./canopy.jpg",
+      "caption": "Overgrown Tree",
+      "subject": "Sunlit Canopy",
+      "date": "2017-09-19",
+      "time": "06:59",
+      "alt": "A view up a moss-covered tree trunk into a canopy of sunlit green leaves.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "SIGMA 24mm F1.4 DG HSM",
+        "focalLength": 24,
+        "aperture": 1.4,
+        "shutter": "1/60",
+        "iso": 160
+      }
+    },
+    {
+      "id": "maple",
+      "src": "./maple.jpg",
+      "caption": "Autumn Leaves",
+      "subject": "Maple Leaves",
+      "date": "2018-11-17",
+      "time": "12:38",
+      "alt": "Red, orange, and green maple leaves overlap against a softly blurred background.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "Super-Multi-Coated Takumar 6×7 90mm F2.8",
+        "focalLength": 90,
+        "shutter": "1/160",
+        "iso": 400
+      }
+    }
+  ]
+}

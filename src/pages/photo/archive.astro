@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../../layouts/Site.astro';
+import { getSeries, thumbnail } from '../../portfolio';
+
+const works = (await getSeries()).flatMap(album => album.works);
+works.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || (b.time ?? '').localeCompare(a.time ?? ''));
+const photos = works.map(work => ({ ...work, year: work.date?.slice(0, 4) ?? 'Undated' }));
+const years = [...new Set(photos.map(photo => photo.year))];
+---
+<Site page="Photography" title="Archive" description="Photographs by Ryota Maeda, newest first.">
+  <div class="wrap">
+    <div class="gallery-heading">
+      <h1 class="gallery-title">Archive</h1>
+      {years.length > 1 && (
+        <select hidden aria-label="Filter by year" autocomplete="off">
+          <option value="">All years</option>
+          {years.map(year => <option value={'year-' + year}>{year}</option>)}
+        </select>
+      )}
+    </div>
+    <div class="prints" data-count={photos.length}>
+      {photos.map(({ href, src, alt, year }) => (
+        <a href={href} data-year={'year-' + year} style={`--ratio: ${src.width / src.height}`}>
+          <Image src={src} alt={alt} {...thumbnail}
+            sizes="auto, (max-width: 719px) 50vw, min(30vw, 500px)"
+            loading="lazy"/>
+        </a>
+      ))}
+    </div>
+  </div>
+</Site>
+<script>
+  import { photoRows } from '../../photoRows';
+
+  const stream = document.querySelector<HTMLElement>('.prints')!;
+  const photos = Array.from(stream.querySelectorAll<HTMLElement>('[data-year]'), element => ({
+    element, ratio: Number(element.style.getPropertyValue('--ratio')),
+  }));
+  const filter = document.querySelector<HTMLSelectElement>('.gallery-heading select');
+  let visible = photos;
+  let lastWidth = 0;
+  let lastGap = 0;
+
+  function layout() {
+    const width = stream.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(stream).columnGap);
+    if (!width || (width === lastWidth && gap === lastGap)) return;
+    lastWidth = width;
+    lastGap = gap;
+    if (visible.length <= 3) {
+      visible.forEach(({ element }) => element.style.removeProperty('--height'));
+      return;
+    }
+    const heights = photoRows(visible.map(photo => photo.ratio), width, gap);
+    visible.forEach(({ element }, i) => element.style.setProperty('--height', heights[i] + 'px'));
+  }
+
+  if (filter) {
+    const applyYear = () => {
+      // Existing links to #year-2018 now show just the pictures from that year.
+      filter.value = location.hash.slice(1);
+      if (filter.selectedIndex < 0) filter.value = '';
+      visible = photos.filter(({ element }) => {
+        element.hidden = !!filter.value && element.dataset.year !== filter.value;
+        return !element.hidden;
+      });
+      stream.dataset.count = String(visible.length);
+      lastWidth = 0;
+      layout();
+    };
+    filter.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.hash = filter.value;
+      history.replaceState(history.state, '', url);
+      applyYear();
+    });
+    window.addEventListener('hashchange', applyYear);
+    applyYear();
+    filter.hidden = false;
+  }
+  new ResizeObserver(layout).observe(stream);
+</script>
+<style>
+  select { padding: 10px 4px; border: 0; background: var(--paper); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer }
+  .prints {
+    --row: 15%;
+    --max-height: 18%;
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  /* Allow for subpixel rounding before flex distributes the remaining pixels.
+     The percentage values also provide a wrapping layout without JavaScript. */
+  .prints a {
+    flex: var(--ratio) 0 calc(var(--ratio) * (var(--height, var(--row)) - .1px));
+    min-width: 0;
+    max-width: min(100%, var(--ratio) * var(--height, var(--max-height)));
+    aspect-ratio: var(--ratio);
+    background: #08090a;
+  }
+  .prints a:focus-visible { outline-offset: -3px }
+  .prints img { width: 100%; height: 100%; object-fit: contain }
+  .prints[data-count="1"] { justify-content: center; --max-height: min(55svh, 600px) }
+  .prints[data-count="2"] { --max-height: 40% }
+  .prints[data-count="3"] { --max-height: 28% }
+  @media(min-width: 1500px) {
+    .prints { --row: 12% }
+  }
+  @media(max-width: 719px) {
+    select { font-size: .8rem }
+    .prints { --row: 26%; --max-height: 41%; gap: 2px; margin-inline: calc(2px - var(--gutter)) }
+    .prints[data-count="3"] { --row: 20% }
+  }
+</style>

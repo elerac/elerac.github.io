@@ -1,0 +1,67 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { InferGetStaticPropsType } from 'astro';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import SeriesMeta from '../../components/SeriesMeta.astro';
+import { getSeries, thumbnail } from '../../portfolio';
+
+export async function getStaticPaths() {
+  return (await getSeries()).map(album => ({
+    params: { series: album.id }, props: { album },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { album: { title, statement, works, period, cover } } = Astro.props;
+const threeColumns = works.length === 3 || works.length > 4;
+const preview = await getImage({ src: cover.src, width: 1200, format: 'jpg' });
+---
+<Site page="Photography" title={title} description={statement ?? `${title}, a photographic series by Ryota Maeda.`} cover={preview.src}>
+  <div class="wrap" id="index">
+    <a class="back" href="/photo/series.html"><Icon name="back" size={17}/>All series</a>
+    <div class="summary">
+      <div>
+        <h1 class="gallery-title">{title}</h1>
+        <SeriesMeta period={period} count={works.length}/>
+      </div>
+      {statement && <p>{statement}</p>}
+    </div>
+    <div class:list={['prints', { 'three-columns': threeColumns }]}>
+      {works.map(({ src, alt, href, id }, i) => (
+        <a href={href} aria-label={alt} id={'work-' + id}>
+          <Image src={src} alt={alt} {...thumbnail}
+            widths={src.width > 1024 && src.width > src.height ? [...thumbnail.widths, 1440] : thumbnail.widths}
+            sizes={`${i === 0 ? '' : 'auto, '}${threeColumns ? '(min-width: 1021px) min(30vw, 474px), ' : ''}min(44vw, 730px)`}
+            priority={i === 0}/>
+          <span>{String(i + 1).padStart(2, '0')}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Site>
+<style>
+  .back { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: .87rem; padding-block: 12px; margin-top: 18px }
+  .back:hover { color: white }
+  .summary { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin: 26px 0 40px }
+  h1 { margin-bottom: 12px }
+  .summary p { max-width: 44ch; color: var(--muted); text-wrap: pretty }
+  .prints { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 34px clamp(20px, 2.5vw, 40px) }
+  .prints img { width: 100%; aspect-ratio: 3/2; object-fit: contain; background: #08090a }
+  .prints span { display: block; margin-top: 12px; color: var(--muted); font: .8rem var(--mono) }
+  .prints a:hover span { color: white }
+  .prints a:target img { outline: 1px solid var(--muted); outline-offset: 4px }
+  @media(min-width: 1021px) {
+    .prints.three-columns { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  }
+  @media(max-width: 850px) {
+    .summary { flex-direction: column; align-items: start; gap: 18px; margin: 12px 0 28px }
+    .summary p { font-size: .91rem }
+    .back { margin-top: 10px }
+  }
+  @media(max-width: 700px) {
+    .prints { gap: 22px 14px }
+    .prints a:only-child { grid-column: 1/-1 }
+    .prints span { margin-top: 9px }
+  }
+</style>

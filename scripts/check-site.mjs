@@ -1,0 +1,75 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { parse } from 'parse5';
+import config from '../astro.config.mjs';
+
+// Use the emitted filenames, including case, even on a case-insensitive Mac.
+const origin = new URL(config.site).origin;
+const files = new Set(readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/')));
+const anchors = new Map();
+const references = [];
+const pages = [];
+const errors = [];
+
+function* elements(node) {
+  if (node.tagName) yield node;
+  for (const child of node.childNodes ?? []) yield* elements(child);
+}
+
+for (const file of files) {
+  if (!file.endsWith('.html')) continue;
+  const document = parse(readFileSync('dist/' + file, 'utf8'));
+  const page = new URL('/' + file.replace(/(^|\/)index\.html$/, '$1'), origin);
+  const ids = new Set();
+  anchors.set(file, ids);
+  let canonical;
+  let noindex = false;
+  const check = value => {
+    if (!value) return;
+    const url = new URL(value, page);
+    if (url.origin === origin) references.push({ file, url });
+  };
+
+  for (const { tagName, attrs } of elements(document)) {
+    const a = Object.fromEntries(attrs.map(({ name, value }) => [name, value]));
+    if (a.id) {
+      if (ids.has(a.id)) errors.push(file + ' duplicate id #' + a.id);
+      ids.add(a.id);
+    }
+    // Absolute links to other GitHub Pages projects can share this origin.
+    if (tagName !== 'a' || !/^(?:https?:)?\/\//i.test(a.href)) check(a.href);
+    check(a.src);
+    check(a.poster);
+    if (a.srcset && !a.srcset.includes('data:')) {
+      for (const image of a.srcset.split(',')) check(image.trim().split(/\s+/)[0]);
+    }
+    if (a.property === 'og:image' || a.property === 'og:url') check(a.content);
+    if (a.name === 'robots' && /\bnoindex\b/i.test(a.content)) noindex = true;
+    if (a.rel === 'canonical') canonical = a.href;
+  }
+  if (!noindex) {
+    if (canonical !== page.href) errors.push(file + ' expected canonical ' + page.href);
+    pages.push(page.href);
+  }
+}
+
+for (const { file, url } of references) {
+  const target = decodeURIComponent(url.pathname.slice(1)) + (url.pathname.endsWith('/') ? 'index.html' : '');
+  const id = decodeURIComponent(url.hash.slice(1));
+  if (!files.has(target) || (id && anchors.has(target) && !anchors.get(target).has(id))) {
+    errors.push(file + ' → ' + url.pathname + url.hash);
+  }
+}
+if (!pages.length) errors.push('No indexable pages found');
+if (errors.length) throw new Error([...new Set(errors)].join('\n'));
+
+const entries = pages.sort().map(url => '  <url><loc>' + url.replaceAll('&', '&amp;') + '</loc></url>');
+writeFileSync('dist/sitemap.xml', [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...entries, '</urlset>', '',
+].join('\n'));
+writeFileSync('dist/robots.txt', 'Sitemap: ' + origin + '/sitemap.xml\n');
+console.log(`Checked ${references.length} local references in ${anchors.size} HTML files. Sitemap contains ${pages.length} pages.`);

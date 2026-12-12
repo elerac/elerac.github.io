@@ -1,0 +1,27 @@
+/* Shared by the two standalone paper pages. */
+* { box-sizing: border-box }
+body { margin: 0; color: #333e4d; font: 1.02rem/1.7 system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+.container { width: min(94%, 920px); margin: auto; padding: 0 14px 48px }
+nav { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dfe4ea; margin-bottom: 48px; padding: 18px 0; font-size: .9rem }
+nav a:first-child { font-weight: 500; color: #17202c }
+a { color: #185ba7; text-decoration: none; text-underline-offset: 4px }
+a:hover { text-decoration: underline }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+.text-center { text-align: center }
+h1,h2,h3,h4 { line-height: 1.18; letter-spacing: -.025em; color: #17202c; text-wrap: balance }
+h1,h2 { font-family: Georgia, serif; font-weight: 400 }
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 auto 24px }
+h2 { font-size: 2rem; margin: 0 0 16px }
+h3 { font-size: 1.4rem; margin: 24px 0 12px }
+h4 { margin: 20px 0 0 }
+p { margin: 0 0 14px }
+.btn { display: inline-block; padding: 4px 12px; font-weight: 540 }
+hr { height: 1px; border: 0; background: #dfe4ea; margin: 32px 0 }
+video { aspect-ratio: 16/9 }
+.img-fluid,video { display: block; max-width: 100%; height: auto; margin: 20px auto }
+pre { overflow: auto; font: .88rem/1.6 ui-monospace, monospace; background: #f5f7fa; padding: 20px }
+@media(max-width: 560px) {
+  body { font-size: .96rem }
+  nav { margin-bottom: 30px }
+  .btn { padding: 6px 10px }
+}

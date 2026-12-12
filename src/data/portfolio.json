@@ -1,0 +1,31 @@
+{
+  "cover": "astrophotography/trails",
+  "slideshow": [
+    "landscapes/clouds",
+    "astrophotography/bridge",
+    "landscapes/canopy",
+    "astrophotography/observer"
+  ],
+  "cropY": {
+    "astrophotography/trails": 91,
+    "landscapes/clouds": 85,
+    "landscapes/canopy": 50,
+    "astrophotography/observer": 75
+  },
+  "previews": {
+    "astrophotography": ["power-lines", "moon"],
+    "landscapes": ["hills", "maple"]
+  },
+  "notes": [
+    {
+      "title": "Twenty-four minutes",
+      "text": "At 06:35, the ridge of Takeda Castle cuts through a bank of cloud. At 06:59, two branches divide a patch of sky. The same morning, at two very different scales.",
+      "photos": ["landscapes/clouds", "landscapes/canopy"]
+    },
+    {
+      "title": "Through the telescope",
+      "text": "The lunar eclipse of 8 October 2014, photographed with a Canon EOS Kiss X7 through a Takahashi TOA-130 telescope.",
+      "photos": ["astrophotography/moon"]
+    }
+  ]
+}
