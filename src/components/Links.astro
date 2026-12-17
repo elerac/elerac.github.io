@@ -1,12 +1,11 @@
 ---
-import Icon from './Icon.astro';
 interface Props { links: Record<string, string | undefined> }
 const links = Object.entries(Astro.props.links);
 ---
 {links.length > 0 && <div class="links">
-  {links.map(([label, href]) => <a href={href}>{label}<Icon name="out" size={13}/></a>)}
+  {links.map(([label, href]) => <a href={href}>{label}</a>)}
 </div>}
 <style>
-  .links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px }
-  a { display: inline-flex; align-items: center; gap: 3px; font-size: .91rem; font-weight: 550 }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 7px }
+  a { font-size: .91rem; font-weight: 500 }
 </style>

@@ -39,7 +39,7 @@ const software = kind === 'software';
   </div>
 </article>
 <style>
-  article { padding-block: 26px; border-top: 1px solid var(--line) }
+  article { padding-block: 20px; border-top: 1px solid var(--line) }
   article:where(:not(.illustrated)) { padding-inline-start: calc(26% + clamp(24px,3vw,40px)) }
   .illustrated { display: grid; grid-template-columns: 26% 1fr; gap: clamp(24px,3vw,40px); align-items: center }
   img { width: 100%; max-height: 190px; object-fit: contain; border-radius: 5px }
@@ -52,12 +52,12 @@ const software = kind === 'software';
     margin: calc(21% * var(--offset)) 0 0 calc(51% * var(--offset));
     border: 1px solid #c5c8cf; box-shadow: 0 2px 5px #15202e17;
   }
-  .label { color: var(--accent); font-size: .8rem; font-weight: 620; margin-bottom: 6px; letter-spacing: .025em }
+  .label { color: var(--muted); font-size: .875rem; font-weight: 500; margin-bottom: 4px }
   .label:empty { display: none }
-  h3 { font-size: clamp(1.12rem, 1.65vw, 1.35rem); text-wrap: pretty }
+  h3 { font-size: clamp(1.125rem, 1.5vw, 1.1875rem) }
   h3 a { color: inherit }
   h3 a:hover { color: var(--accent) }
-  .description { color: var(--muted); font-size: .925rem; line-height: 1.6; margin-top: 7px }
+  .description { color: var(--muted); font-size: .925rem; line-height: 1.6; margin-top: 5px }
   .book > a { justify-self: center; width: min(100%, 88px) }
   .book img { border-radius: 1px; box-shadow: 0 1px 5px #17202c26 }
   @media(max-width:670px) {
