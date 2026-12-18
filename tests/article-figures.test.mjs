@@ -15,7 +15,8 @@ test('only titled images become figures, with separate captions for paired image
   assert.equal(mixed.tagName, 'p');
   assert.equal(single.tagName, 'figure');
   assert.equal(single.properties.className, undefined);
+  assert.equal(single.children[1].children[0].value, 'Setup');
   assert.deepEqual(pair.properties.className, ['figure-row']);
   assert.deepEqual(pair.children.map(figure => figure.children[1].children[0].value),
-    ['Figure 2. Before', 'Figure 3. After']);
+    ['Before', 'After']);
 });

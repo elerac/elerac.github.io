@@ -1,7 +1,6 @@
 // Keep each caption with its image when a row wraps on narrow screens.
 export function articleFigures() {
   return tree => {
-    let number = 0;
     for (const node of tree.children) {
       if (node.tagName !== 'p') continue;
       const images = node.children.filter(child => child.type !== 'text' || child.value.trim());
@@ -11,7 +10,7 @@ export function articleFigures() {
         children: [
           image,
           { type: 'element', tagName: 'figcaption', properties: {}, children: [
-            { type: 'text', value: `Figure ${++number}. ${image.properties.title}` },
+            { type: 'text', value: image.properties.title },
           ] },
         ],
       }));
