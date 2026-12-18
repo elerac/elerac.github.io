@@ -2,48 +2,65 @@
 import { Image } from 'astro:assets';
 import Site from '../layouts/Site.astro';
 import Links from '../components/Links.astro';
+import { articleUrl } from '../articles';
 import { ordered } from '../collections';
 
 const projects = await ordered('projects');
-const categories = [
-  ['imaging', 'Computational Imaging'],
-  ['rendering', 'Rendering & Fabrication'],
-  ['hardware', 'Hardware & Prototypes'],
-] as const;
+const groups = new Map<string, typeof projects>();
+projects.sort((a, b) => b.data.year - a.data.year);
+for (const project of projects) {
+  const { year } = project.data;
+  const label = year >= 2020 && year <= 2023 ? '2020–2023' : String(year);
+  if (!groups.has(label)) groups.set(label, []);
+  groups.get(label)!.push(project);
+}
+const periods = Array.from(groups, ([label, items]) => ({
+  id: label === '2015' ? 'earlier' : 'year-' + label.replace('–', '-'),
+  label,
+  items,
+}));
 ---
-<Site page="Projects" description="Computational imaging, rendering, fabrication and hardware projects by Ryota Maeda.">
+<Site page="Archive" description="An archive of Ryota Maeda’s projects in computational imaging, rendering, fabrication, and electronics.">
   <script is:inline>
     if (location.hash === '#software') location.replace('/#software');
   </script>
   <div class="wrap">
-    <h1 class="page-title" id="make">Projects</h1>
-    <nav aria-label="Project categories">
-      {categories.map(([id, label]) => <a href={'#' + id}>{label}</a>)}
+    <h1 class="page-title" id="make">Archive</h1>
+    <p class="intro">This is a collection of my projects and experiments in electronics, 3D printing, imaging, and computer graphics.</p>
+    <nav aria-label="Archive by year">
+      {periods.map(({ id, label }) => <a href={'#' + id}>{label}</a>)}
     </nav>
     <div id="experiments">
-      {categories.map(([id, label]) => <section id={id}>
+      {periods.map(({ id, label, items }) => <section id={id}>
         <h2>{label}</h2>
         <div class="works">
-          {projects.filter(({ data }) => data.category === id).map(({ data }) => <article>
-            <Image src={data.image} widths={[360, 720, 960]} sizes="(max-width: 600px) 90vw, 360px" alt={data.title}/>
-            <h3>{Object.values(data.links).length
-              ? <a href={Object.values(data.links)[0]}>{data.title}</a>
-              : data.title}</h3>
-            <p>{data.description}</p>
-            <Links links={data.links}/>
-          </article>)}
+          {items.map(({ data }) => {
+            const article = data.article && articleUrl(data.article);
+            const href = article || Object.values(data.links)[0];
+            const Thumbnail = article ? 'a' : 'div';
+            return <article id={data.article}>
+              <Thumbnail {...(article ? { href: article, tabindex: -1, 'aria-hidden': true } : {})}>
+                <Image src={data.image} widths={[360, 720, 960]} sizes="(max-width: 600px) 90vw, 360px" alt={article ? '' : data.title}/>
+              </Thumbnail>
+              <h3>{href ? <a href={href}>{data.title}</a> : data.title}</h3>
+              <p>{data.description}</p>
+              <Links links={article ? { 'Read article': article, ...data.links } : data.links}/>
+            </article>;
+          })}
         </div>
       </section>)}
     </div>
   </div>
 </Site>
 <style>
+  .page-title { padding-bottom: 14px }
+  .intro { max-width: 74ch; margin-bottom: 16px; font-size: 1rem; text-wrap: pretty }
   h2 { margin-bottom: 16px }
   nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: .93rem; margin-bottom: 36px }
   section + section { margin-top: 64px }
   h3 a { color: inherit }
   h3 a:hover { color: var(--accent) }
-  .works { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(285px,100%),1fr)); gap: 46px 28px }
+  .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(285px,100%),1fr)); gap: 46px 28px }
   img { width: 100%; aspect-ratio: 3/2; object-fit: contain; background: #f6f7f8; border-radius: 5px }
   h3 { margin: 18px 0 7px }
   p { font-size: .93rem }

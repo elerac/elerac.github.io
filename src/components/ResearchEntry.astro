@@ -6,12 +6,13 @@ import Links from './Links.astro';
 interface Props {
   id?: string;
   title: string;
+  href?: string;
   links: Record<string, string>;
   image?: ImageMetadata | ImageMetadata[];
   kind?: 'paper' | 'book' | 'software' | 'article';
 }
 const { title, links, image, kind = 'paper' } = Astro.props;
-const url = Object.values(links)[0];
+const url = Astro.props.href ?? Object.values(links)[0];
 const book = kind === 'book';
 const software = kind === 'software';
 ---

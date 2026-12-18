@@ -51,7 +51,8 @@ const projects = defineCollection({
     order: z.number(),
     title: z.string(),
     description: z.string(),
-    category: z.enum(['imaging', 'rendering', 'hardware']),
+    article: z.string().optional(),
+    year: z.number().int().min(1900).max(9999),
     image: image(),
     links,
   }),
@@ -95,4 +96,27 @@ const series = defineCollection({
   }),
 });
 
-export const collections = { papers, activities, projects, series };
+const articles = defineCollection({
+  loader: glob({
+    base: './src/articles',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: ({ image }) => z.object({
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    kind: z.enum(['project', 'essay']),
+    originalDate: z.iso.date().optional(),
+    englishDate: z.iso.date(),
+    originalUrl: z.url().optional(),
+    koreanUrl: z.url().optional(),
+    cover: image(),
+    gallery: z.array(z.object({
+      src: image(),
+      alt: z.string().trim().min(1),
+    })).min(1).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articles, papers, activities, projects, series };

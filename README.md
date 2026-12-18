@@ -24,6 +24,13 @@ npm run preview
 
 `npm run build` では生成したHTMLを解析し、内部リンク、ページ内の移動先、画像の各サイズ、動画、共有用画像、正規URLを検査します。参照切れがあると配信前に停止します。外部リンクや他のリポジトリで運用している絶対URLのリンク先にはアクセスしません。転送ページと404を除いた `sitemap.xml` と、それを案内する `robots.txt` も生成します。
 
+## 英語の記事を追加する
+
+1. `src/articles/<slug>/index.md` と同じフォルダに公開用の図版を置きます。フォルダ名は半角英小文字・数字・ハイフンで指定し、公開後は変更しません。URL は `/articles/<slug>.html` になります。
+2. 既存記事に合わせて `title`、`description`、`cover`、`kind`、`englishDate`（英語版の日付）を指定します。原文がある場合のみ `originalDate`（初出日）を加えます。日付は引用符付きの YYYY-MM-DD です。`originalUrl`（現存する日本語原文）と `koreanUrl` は任意です。`draft: true` の記事はページ生成から除外されます。リポジトリ自体は公開されるので非公開資料は入れません。
+3. 実験記事は `kind: project` にして `src/data/projects.json` の対応する作品に `"article": "<slug>"` を追加します。体験記は `kind: essay` にします。Home に載せる記事は `src/pages/index.astro` の `featured` の配列で選びます。
+4. 数式はインラインに `$...$`、別行に `$$` を使用します。図には `![代替テキスト](./image.jpg "Caption")` で番号付きの説明が付きます。タイトル付きの画像を空行なしで2行並べると、各画像に説明が付き、PCでは横並び、スマートフォンでは縦並びになります。タイトルを省くと通常の画像になります。
+
 ## 写真を追加する
 
 原版はリポジトリの外に保管します。以下は既存の「Astrophotography」に追加する例です。
@@ -112,7 +119,7 @@ Seriesの一覧では、`cover` の写真を左に大きく表示し、残りの
 | `src/data/papers.json` | 研究論文。新しい順に並べ、トップにも出すものに `"selected": true`、プレプリントに `"preprint": true` を付けます。画像はJSONからの相対パスです。 |
 | `src/data/activities.json` | 講演、国内・韓国の発表、受賞、奨学金、書籍など。書籍は `books` に追加し、`image` に表紙の相対パスを指定します。既存のセクションIDは外部リンクのため維持します。 |
 | `src/pages/index.astro` | 略歴、プロフィール、リンク、連絡先 |
-| `src/data/projects.json`、`src/pages/make.astro` | 制作作品（`category` は `imaging`、`rendering`、`hardware` のいずれか） |
+| `src/data/projects.json`、`src/pages/make.astro` | 制作作品（`year` は制作年または初出年。新しい順で、同年内は記載順。2015年頃の作品は `2015`） |
 | `src/data/software.ts` | 研究トップの Software 欄。`image` にロゴや写真を指定します。生成例を重ねて見せる場合は4:3の画像を奥から順に配列で指定します。画像は省略できます。 |
 | `projects/` | 個別論文の独立サイト。Gitの追跡対象をコピーし、本文用の縮小WebP画像を生成します。図をクリックすると元の解像度で開けます。 |
 | `CV/` | 既存ワークフローで生成する `cv_ryota_maeda.pdf` だけを配信します。 |

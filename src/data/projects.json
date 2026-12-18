@@ -1,160 +1,171 @@
 [
   {
     "title": "3D Printing",
-    "description": "I designed parts in Fusion 360 and printed them on a 3D printer.",
+    "description": "This MacBook stand is one of the parts I designed in Fusion 360 and printed on a 3D printer.",
     "image": "../../images/macbook_stand.jpg",
     "links": {
       "Thingiverse": "https://www.thingiverse.com/elerac"
     },
-    "category": "rendering"
+    "year": 2023
   },
   {
     "title": "Light Transport Matrix Acquisition",
-    "description": "I measured a scene’s light transport matrix and used it to relight the scene.",
+    "description": "I used a monitor as an array of 1,296 light sources. By measuring how each one lit the scene, I could change the lighting after the shoot.",
     "image": "../../images/light-transport.jpg",
+    "article": "light-transport-matrix",
     "links": {
-      "GitHub": "https://github.com/elerac/LightTransportMatrix-Acquisition"
+      "GitHub": "https://github.com/elerac/LightTransportMatrix-Acquisition",
+      "Video": "https://youtu.be/ukuN_gJ85UQ"
     },
-    "category": "imaging"
+    "year": 2021
   },
   {
     "title": "BTF Rendering",
-    "description": "A Python plugin for Mitsuba 2 that renders fabrics and stone using measured bidirectional texture functions from the University of Bonn.",
+    "description": "I wrote a Mitsuba plugin to render fabrics and other surfaces using bidirectional texture functions measured at the University of Bonn.",
     "image": "../../images/cloth_wool.jpg",
+    "article": "btf-rendering",
     "links": {
       "GitHub": "https://github.com/elerac/btf-rendering"
     },
-    "category": "rendering"
+    "year": 2020
   },
   {
     "title": "Ray Tracing in C++",
-    "description": "A ray tracer with image-based lighting, diffuse and specular reflections, glass, textures, measured MERL materials and transient rendering.",
+    "description": "My ray tracer renders glass, textured surfaces, and materials from the MERL database. I also used it to simulate how light travels through a scene over time.",
     "image": "../../images/merl_brdf.jpg",
     "links": {
       "GitHub": "https://github.com/elerac/raytracer",
       "Video": "https://youtu.be/Iu2iSUdv66A"
     },
-    "category": "rendering"
+    "year": 2020
   },
   {
     "title": "STL Creator",
-    "description": "A mesh editor for ASCII STL files that creates basic shapes and supports scaling, translation and rotation.",
+    "description": "I wrote a mesh editor for ASCII STL files. It lets me create simple shapes, then scale, move, and rotate them.",
     "image": "../../images/stl-creator.jpg",
     "links": {
       "GitHub": "https://github.com/elerac/stl-creator"
     },
-    "category": "rendering"
-  },
-  {
-    "title": "Polarization Imaging",
-    "description": "Visualizing the degree and angle of linear polarization and separating reflections with a polarization camera.",
-    "image": "../../images/20191230232640.png",
-    "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2020/01/02/023602",
-      "Video": "https://youtu.be/n6TX_-ksTIM"
-    },
-    "category": "imaging"
+    "year": 2020
   },
   {
     "title": "Pattern-Changing Object",
-    "description": "A multi-material 3D print that displays four different patterns as the viewing angle changes.",
+    "description": "As you move around this 3D-printed panel, the same 400 tiny lenses show a cross, a triangle, a heart, or a circle.",
     "image": "../../images/pattern_change_3d_print.jpg",
+    "article": "pattern-changing-object",
     "links": {
       "Thingiverse": "https://www.thingiverse.com/thing:6283379"
     },
-    "category": "rendering"
+    "year": 2019
   },
   {
     "title": "Scattering in Wax",
-    "description": "I measured the scattering properties of wax with a dipole model and rendered the material using those measurements.",
+    "description": "The glow around a laser spot helped me measure how light scatters in wax. I used those measurements to render wax in Mitsuba.",
     "image": "../../images/scattering-in-wax.jpg",
-    "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2019/10/21/123447"
-    },
-    "category": "rendering"
+    "article": "scattering-in-wax",
+    "links": {},
+    "year": 2019
   },
   {
-    "title": "Mirror Ball Panoramas",
-    "description": "Converting a photograph of a reflective sphere into a panoramic image.",
-    "image": "../../images/20181222202502.jpg",
+    "title": "3D Scanning with Structured Light",
+    "description": "I projected stripes onto a paper cup and a cube to reconstruct their shapes with a single camera.",
+    "image": "../articles/structured-light/setup.jpg",
+    "article": "structured-light",
     "links": {
-      "GitHub": "https://github.com/elerac/ProbePanorma-Converter"
+      "Video": "https://www.youtube.com/watch?v=gjwnfe1Qq4c"
     },
-    "category": "imaging"
-  },
-  {
-    "title": "Depth of Field from a Focal Stack",
-    "description": "Combining images focused at different distances to adjust the amount of blur after shooting.",
-    "image": "../../images/20181106012837.jpg",
-    "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/11/06/144710"
-    },
-    "category": "imaging"
-  },
-  {
-    "title": "EF Lens Control with Arduino",
-    "description": "An Arduino controls focus and aperture through the electrical contacts of an EF lens.",
-    "image": "../../images/ef-lens-control.jpg",
-    "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/09/22/232827"
-    },
-    "category": "hardware"
+    "year": 2019
   },
   {
     "title": "Diffraction Grating Spectrometer",
-    "description": "I built a spectrometer with a transmission grating and photographed the spectra of halogen and fluorescent lamps.",
+    "description": "With a transmission grating and two utility knife blades, I turned my camera into a spectrometer to compare halogen and fluorescent lamps.",
     "image": "../../images/20190219234706.png",
+    "article": "diffraction-grating-spectrometer",
+    "links": {},
+    "year": 2019
+  },
+  {
+    "title": "Mirror Ball Panoramas",
+    "description": "I photographed a mirror ball in a park and turned the reflection into a 360-degree panorama.",
+    "image": "../../images/20181222202502.jpg",
+    "article": "mirror-ball-panoramas",
     "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2019/02/20/004931"
+      "GitHub": "https://github.com/elerac/ProbePanorma-Converter"
     },
-    "category": "imaging"
+    "year": 2018
+  },
+  {
+    "title": "Depth of Field from a Focal Stack",
+    "description": "My lens only opens to f/1.8. I combined twenty photographs of a garden to see what it would look like at f/1.0.",
+    "image": "../../images/20181106012837.jpg",
+    "article": "focal-stack",
+    "links": {},
+    "year": 2018
+  },
+  {
+    "title": "EF Lens Control with Arduino",
+    "description": "I used an Arduino Uno to control the focus of a Canon EF lens without a camera body.",
+    "image": "../../images/ef-lens-control.jpg",
+    "article": "ef-lens-control",
+    "links": {
+      "Video": "https://www.youtube.com/watch?v=IXMLRC09-JE"
+    },
+    "year": 2018
   },
   {
     "title": "Lambertian Photometric Stereo",
-    "description": "Estimating surface normals and albedo from images taken under different lighting.",
+    "description": "From three photographs taken under different lighting, I estimated the surface normals and albedo of each object.",
     "image": "../../images/20181227145815.png",
+    "article": "photometric-stereo",
     "links": {
-      "Article (JP)": "https://raccoon15.hatenablog.com/entry/2018/07/14/121630"
+      "GitHub": "https://github.com/elerac/Lambertian-PhotometricStereo"
     },
-    "category": "imaging"
+    "year": 2018
+  },
+  {
+    "title": "Direct and Global Illumination",
+    "description": "I used a moving checkerboard to separate direct light from light bouncing between the folds of a paper sculpture.",
+    "image": "../articles/direct-global-separation/scene.jpg",
+    "article": "direct-global-separation",
+    "links": {},
+    "year": 2018
   },
   {
     "title": "Handmade Planetarium",
-    "description": "I worked on the electronics and embedded systems of a projector built by the University of Hyogo astronomy club in 2017.",
+    "description": "When our astronomy club rebuilt its planetarium projector, I designed and built the electronics for the projector and its wireless controller.",
     "image": "../../images/planetarium.jpg",
+    "article": "handmade-planetarium",
     "links": {},
-    "category": "hardware"
+    "year": 2017
   },
   {
     "title": "Wireless Robot",
-    "description": "A robot operated remotely using an XBee wireless controller.",
+    "description": "I used an XBee radio to steer this robot from a handheld controller.",
     "image": "../../images/camrobo.jpg",
     "links": {},
-    "category": "hardware"
+    "year": 2017
   },
   {
     "title": "Kitchen Timer",
-    "description": "A simple timer that sounds a buzzer when the time is up.",
+    "description": "I built a battery-powered kitchen timer with a four-digit display and a buzzer that sounds when time runs out.",
     "image": "../../images/kitchen_timer.jpg",
     "links": {},
-    "category": "hardware"
+    "year": 2017
   },
   {
     "title": "Crawler Robot",
-    "description": "A tracked robot that uses a distance sensor to detect walls and steps.",
+    "description": "This tracked robot uses a distance sensor to detect walls and steps.",
     "image": "../../images/crawler_robot.jpg",
     "links": {
       "Video": "https://youtu.be/9TSpQMcDfkc"
     },
-    "category": "hardware"
+    "year": 2015
   },
   {
     "title": "Virtual Space Travel in 3D",
     "description": "I built a stereoscopic space simulator for astronomy outreach using Mitaka and two pairs of polarized projectors.",
     "image": "../../images/mitaka-3D.jpg",
-    "links": {
-      "Mitaka": "https://4d2u.nao.ac.jp/html/program/mitaka/index_E.html"
-    },
-    "category": "hardware"
+    "links": {},
+    "year": 2015
   }
 ]

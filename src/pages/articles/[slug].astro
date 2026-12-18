@@ -1,0 +1,192 @@
+---
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import type { InferGetStaticPropsType } from 'astro';
+import 'katex/dist/katex.min.css';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles } from '../../articles';
+import { ordered } from '../../collections';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  const projects = await ordered('projects');
+  return articles.map(article => {
+    const project = projects.find(({ data }) => data.article === article.id);
+    if (Boolean(project) !== (article.data.kind === 'project')) {
+      throw new Error('Check project reference for ' + article.id);
+    }
+    return { params: { slug: article.id }, props: { article } };
+  });
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { article } = Astro.props;
+const isProject = article.data.kind === 'project';
+const { title, description, originalDate, englishDate, originalUrl, koreanUrl, cover, gallery } = article.data;
+const { Content } = await render(article);
+const preview = await getImage({ src: cover, width: Math.min(1200, cover.width), format: 'jpg' });
+const date = (value: string) => new Date(value).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const back = isProject ? '/make.html#' + article.id : '/#article';
+---
+<Site page={isProject ? 'Archive' : 'Research'} {title} {description} cover={preview.src}>
+  <article class="wrap">
+    <header>
+      <a class="back" href={back}><Icon name="back" size={16}/>{isProject ? 'Archive' : 'Articles'}</a>
+      <h1>{title}</h1>
+      <div class="byline">
+        Ryota Maeda · <time datetime={originalDate ?? englishDate}>{date(originalDate ?? englishDate)}</time>
+        {originalDate && <><br/>English edition · <time datetime={englishDate}>{date(englishDate)}</time></>}
+      </div>
+      {(originalUrl || koreanUrl || gallery) && <div class="languages">
+        {gallery && <a href="#photographs">View {gallery.length} photographs ↓</a>}
+        {originalUrl && <a href={originalUrl} hreflang="ja">Japanese original</a>}
+        {koreanUrl && <a href={koreanUrl} hreflang="ko">Korean translation</a>}
+      </div>}
+    </header>
+    <div class:list={["prose", { essay: !isProject }]}><Content /></div>
+    {gallery && <section id="photographs" aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading">POSTECH in Photographs</h2>
+      <div class="gallery">
+        {gallery.map(({ src, alt }, index) => (
+          <a href={src.src} class:list={{ wide: index % 5 === 0 }}>
+            <Image {src} {alt} widths={[360, 720, 1080, 1500]} quality={88}
+              sizes={index % 5 === 0 ? 'min(88vw, 710px)' : 'min(44vw, 350px)'} loading="lazy"/>
+          </a>
+        ))}
+      </div>
+    </section>}
+    {!isProject && <nav><a href={back}>Back to Articles</a></nav>}
+  </article>
+  <dialog aria-label="Enlarged image">
+    <button aria-label="Close enlarged image" autofocus>×</button>
+    <img alt="" />
+    {!isProject && <div class="controls">
+      <button aria-label="Previous photo">←</button>
+      <span aria-live="polite"></span>
+      <button aria-label="Next photo">→</button>
+    </div>}
+  </dialog>
+</Site>
+<script>
+  const dialog = document.querySelector('dialog')!;
+  const enlarged = dialog.querySelector('img')!;
+  const controls = dialog.querySelector('.controls');
+  const inline = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img'));
+  const photos = Array.from(document.querySelectorAll<HTMLImageElement>('.gallery img'));
+  let images = inline;
+  let current = 0;
+  function show(index: number) {
+    current = (index + images.length) % images.length;
+    const image = images[current];
+    enlarged.src = image.closest<HTMLAnchorElement>('.gallery a')?.href || image.currentSrc || image.src;
+    enlarged.alt = image.alt;
+    if (controls) controls.querySelector('span')!.textContent = (current + 1) + ' / ' + images.length;
+  }
+  dialog.addEventListener('click', event => {
+    if (!controls?.contains(event.target as Node)) dialog.close();
+  });
+  if (controls) {
+    const [prev, next] = controls.querySelectorAll('button');
+    prev.onclick = () => show(current - 1);
+    next.onclick = () => show(current + 1);
+    let startX = 0;
+    let startY = 0;
+    enlarged.addEventListener('touchstart', event => {
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    });
+    enlarged.addEventListener('touchend', event => {
+      const dx = event.changedTouches[0].clientX - startX;
+      const dy = event.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy))) show(current + (dx < 0 ? 1 : -1));
+    });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+  }
+  for (const [index, image] of photos.entries()) {
+    image.closest('a')!.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      images = photos;
+      show(index);
+      dialog.showModal();
+    };
+  }
+  for (const [index, image] of inline.entries()) {
+    if (image.closest('a')) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Enlarge image: ' + image.alt);
+    image.replaceWith(button);
+    button.append(image);
+    button.onclick = () => {
+      images = inline;
+      show(index);
+      dialog.showModal();
+    };
+  }
+</script>
+<style>
+  article { --width: 710px; padding-top: clamp(28px, 4vw, 54px) }
+  .back, .languages, .byline { font-size: .9rem }
+  .back, .languages { display: flex; gap: .5rem; align-items: center; width: fit-content }
+  h1 { margin: 1.5rem 0 1rem; font-size: clamp(2.15rem, 4.5vw, 3.25rem); line-height: 1.08 }
+  .byline { color: var(--muted) }
+  .languages { flex-wrap: wrap; column-gap: 1.2rem; margin-top: .4rem }
+  header { border-bottom: 1px solid var(--line); margin-bottom: 2rem; padding-bottom: 1.5rem }
+  .prose { font-size: clamp(1rem, 1.5vw, 1.075rem); line-height: 1.78; overflow-wrap: anywhere }
+  .prose :global(h2) { margin: 2.75rem 0 1rem; line-height: 1.2 }
+  .prose :global(h3) { margin-top: 2rem }
+  .prose :global(p) { margin: 1.15em 0 }
+  .prose :global(li + li) { margin-top: .5em }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.4em }
+  .prose :global(a) { text-decoration: underline; text-decoration-color: #a1bad7 }
+  .prose :global(p:has(> img, > button)) { display: flex; align-items: center; justify-content: center; gap: 1%; margin: 1.65rem auto }
+  .prose :global(video) { display: block; width: 100%; height: auto; border-radius: 4px }
+  .prose :global(figure) { margin: 1.8rem auto }
+  .prose :global(figcaption) { color: var(--muted); font-size: .88rem; text-align: center; margin-top: .6rem }
+  .prose :global(figure button) { display: block; width: 100% }
+  .prose :global(.figure-row) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem;
+    margin: 1.8rem 0;
+  }
+  .prose :global(.figure-row figure) { margin: 0 }
+  .prose :global(.figure-row img) { width: 100%; max-height: none }
+  @media (max-width: 600px) {
+    .prose :global(.figure-row) { grid-template-columns: 1fr }
+  }
+  .prose :global(button) { min-width: 0; flex: 1 1 0; cursor: zoom-in }
+  .prose :global(img) { margin-inline: auto; max-height: 70svh; object-fit: contain; border-radius: 4px }
+  .prose :global(pre), .prose :global(table), .prose :global(.katex-display) { display: block; overflow-x: auto; padding-block: .5rem }
+  .prose :global(.katex) { font-size: 1.08em }
+  .prose :global(pre) { padding: 1.25em; font-size: .86em; border-radius: 5px }
+  .prose :global(table) { border-collapse: collapse; font-size: .92em }
+  .prose :global(:is(th, td)) { border-bottom: 1px solid var(--line); padding: .5em 1em .5em 0; text-align: left }
+  nav { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 2rem; display: grid; gap: .65rem }
+  .essay :global(p:has(> :is(img, button):nth-child(2))) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px);
+    margin: 2rem 0;
+  }
+  .essay :global(p:has(> :nth-child(2)) img) { width: 100%; max-height: none }
+  @media (min-width: 900px) {
+    .essay :global(p:has(> :is(img, button):nth-child(6))) { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  }
+  @media (max-width: 600px) {
+    .essay :global(p:has(> :is(img, button):nth-child(2):last-child)) { grid-template-columns: 1fr }
+  }
+  #photographs { margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 2.5rem }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); margin-top: 1.5rem }
+  .gallery .wide { grid-column: 1 / -1 }
+  .gallery a { cursor: zoom-in }
+  .gallery img { width: 100%; border-radius: 4px }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94svh; cursor: zoom-out }
+  dialog::backdrop { background: rgb(0 0 0 / 90%) }
+  dialog img { max-height: 94svh; object-fit: contain }
+  dialog:has(.controls) img { max-height: calc(94svh - 56px) }
+  .controls { display: flex; align-items: center; justify-content: center; gap: 1rem; color: white; cursor: default; font-size: .88rem; font-variant-numeric: tabular-nums }
+  .controls button { width: 48px; height: 48px; font-size: 1.4rem }
+  dialog > button { position: fixed; right: 1rem; top: 1rem; width: 44px; background: #111c; color: white; font-size: 28px; border-radius: 50% }
+</style>

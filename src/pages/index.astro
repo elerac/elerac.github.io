@@ -6,9 +6,15 @@ import Paper from '../components/Paper.astro';
 import ResearchEntry from '../components/ResearchEntry.astro';
 import { ordered } from '../collections';
 import portrait from '../../images/rmaeda2026-3-1x1_s.jpg';
-import postechCampus from '../../images/postech-research-stay.jpg';
+import { articleUrl, getArticles } from '../articles';
 import { software } from '../data/software';
 
+const articles = await getArticles();
+const featured = ['year-at-postech'].map(id => {
+  const article = articles.find(entry => entry.id === id);
+  if (!article) throw new Error('Missing featured article: ' + id);
+  return article;
+});
 const papers = (await ordered('papers')).filter(({ data }) => data.selected);
 const email = 'maeda.ryota.elerac@gmail.com';
 const profiles = [
@@ -22,14 +28,14 @@ const profiles = [
 const history = [
   ['Apr 2026 – Present', 'Postdoctoral researcher, Computer Graphics Lab, POSTECH'],
   ['Mar 2024 – Feb 2025', 'Visiting student, Computational Imaging Group, POSTECH'],
-  ['Aug 2022 – Oct 2023', 'CyberAgent AI Lab, intern through September 2022 and then part-time staff'],
+  ['Aug 2022 – Oct 2023', 'Intern through September 2022, then part-time staff member, CyberAgent AI Lab'],
   ['Apr 2020 – Mar 2026', 'Graduate School of Engineering, University of Hyogo'],
   ['Apr 2019 – Mar 2026', 'Visual Media Engineering Lab (Hiura Lab), University of Hyogo'],
   ['Aug – Sep 2018', 'Intern, Optical Media Interface Lab (Mukaigawa Lab), NAIST'],
   ['Apr 2016 – Mar 2020', 'School of Engineering, University of Hyogo'],
 ];
 ---
-<Site page="Research" description="Ryota Maeda is a postdoctoral researcher at POSTECH working on computer vision, computer graphics and computational imaging."
+<Site page="Research" description="Ryota Maeda is a postdoctoral researcher at POSTECH working on computer vision, computer graphics, and computational imaging."
   cover={(await getImage({ src: portrait, width: 640, format: 'jpg' })).src}>
   <div class="wrap">
     <section class="intro" aria-labelledby="name">
@@ -40,7 +46,7 @@ const history = [
       <Image class="portrait" src={portrait} widths={[240,420,600]} sizes="(max-width: 700px) 24vw, min(21vw, 240px)" alt="Ryota Maeda" priority />
       <div class="bio">
         <p>I build cameras and algorithms to study how light changes as it interacts with materials. My research focuses on polarization imaging for computer vision and graphics.</p>
-        <p>I work with Prof. <a href="https://www.shbaek.com/">Seung-Hwan Baek</a> in the <a href="https://cg.postech.ac.kr/">Computer Graphics Lab</a> at POSTECH. I received my Ph.D. in Engineering from the <a href="https://www.u-hyogo.ac.jp/english/index.html">University of Hyogo</a> in 2026, advised by Prof. <a href="https://vislab.jp/hiura/index-e.html">Shinsaku Hiura</a>.</p>
+        <p>I work with Prof. <a href="https://www.shbaek.com/">Seung-Hwan Baek</a> in the <a href="https://cg.postech.ac.kr/">Computer Graphics Lab</a> at POSTECH. I earned my PhD in engineering from the <a href="https://www.u-hyogo.ac.jp/english/index.html">University of Hyogo</a> in 2026. My advisor was Prof. <a href="https://vislab.jp/hiura/index-e.html">Shinsaku Hiura</a>.</p>
         <div class="profiles" id="external-links">
           {profiles.map(([icon, label, href]) =>
             <a href={href}><Icon name={icon} size={18}/>{label}</a>)}
@@ -68,18 +74,17 @@ const history = [
       ))}
     </section>
     <section class="detail" id="article" aria-labelledby="article-heading">
-      <h2 class="section-head" id="article-heading">Article</h2>
-      <ResearchEntry
-        kind="article"
-        title="A Year of Research at POSTECH"
-        image={postechCampus}
-        links={{
-          'Read in Japanese': 'https://note.com/elerac/n/nbef465b7251c',
-          'Read in Korean': 'https://postech.ac.kr/kor/newscenter/university-blog.do?mode=view&articleNo=35775',
-        }}
-      >
-        <p>My experience as a visiting PhD student in South Korea, from arranging the research stay to working in the lab and living in Pohang.</p>
-      </ResearchEntry>
+      <h2 class="section-head" id="article-heading">Articles</h2>
+      {featured.map(({ id, data }) => (
+        <ResearchEntry kind="article" title={data.title} image={data.cover} href={articleUrl(id)}
+          links={{
+            'Read article': articleUrl(id),
+            ...(data.originalUrl && { 'Read in Japanese': data.originalUrl }),
+            ...(data.koreanUrl && { 'Read in Korean': data.koreanUrl }),
+          }}>
+          <p>{data.description}</p>
+        </ResearchEntry>
+      ))}
     </section>
     <section class="detail" id="background">
       <h2 class="section-head">Background</h2>
