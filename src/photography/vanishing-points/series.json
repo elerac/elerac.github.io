@@ -1,0 +1,39 @@
+{
+  "title": "Vanishing Points",
+  "japanese": "海の消失点",
+  "order": 15,
+  "statement": "Two bridges seen from opposite angles, one from below in May and the other from above in September.",
+  "cover": "img_0358",
+  "photos": [
+    {
+      "id": "img_0358",
+      "src": "./img_0358.jpg",
+      "date": "2016-05-01",
+      "time": "13:45",
+      "alt": "Steel beams converge towards the horizon beneath a suspension bridge.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 8.8,
+        "aperture": 5.6,
+        "shutter": "1/320",
+        "iso": 200
+      }
+    },
+    {
+      "id": "img_1727",
+      "src": "./img_1727.jpg",
+      "date": "2016-09-30",
+      "time": "11:52",
+      "alt": "A pale bridge curves over the water towards distant islands.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 7.1,
+        "shutter": "1/400",
+        "iso": 100
+      }
+    }
+  ]
+}

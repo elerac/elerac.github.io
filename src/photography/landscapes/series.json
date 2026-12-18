@@ -1,7 +1,7 @@
 {
   "title": "From Ridge to Leaf",
   "japanese": "稜線から一枚の葉へ",
-  "order": 2,
+  "order": 6,
   "statement": "The series begins with a mountain ridge above the clouds and ends with a close-up of maple leaves in autumn.",
   "cover": "hills",
   "photos": [
@@ -15,7 +15,7 @@
       "alt": "The ruins of Takeda Castle rise above a layer of clouds in the early morning light.",
       "capture": {
         "camera": "Canon EOS 6D",
-        "lens": "Canon EF40mm f/2.8 STM",
+        "lens": "EF40mm f/2.8 STM",
         "focalLength": 40,
         "aperture": 10,
         "shutter": "1/160",
@@ -32,10 +32,40 @@
       "alt": "Low sunlight casts long shadows across the green hills of Akiyoshidai Plateau.",
       "capture": {
         "camera": "Canon EOS 6D",
-        "lens": "Canon EF40mm f/2.8 STM",
+        "lens": "EF40mm f/2.8 STM",
         "focalLength": 40,
         "aperture": 11,
         "shutter": "1/100",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_1796",
+      "src": "./img_1796.jpg",
+      "date": "2016-09-30",
+      "time": "15:52",
+      "alt": "A stream winds between mossy rocks in a misty forest.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 7.1,
+        "shutter": "1.6",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_4093",
+      "src": "./img_4093.jpg",
+      "date": "2017-09-19",
+      "time": "06:58",
+      "alt": "Dark leaves frame the ruins of Takeda Castle above a sea of cloud.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 8,
+        "shutter": "1/200",
         "iso": 100
       }
     },

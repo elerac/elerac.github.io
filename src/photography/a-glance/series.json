@@ -1,0 +1,54 @@
+{
+  "title": "A Glance",
+  "japanese": "目が合う",
+  "order": 12,
+  "statement": "A cat turns, a frog peers through a fence, and one eye appears at the edge of a window.",
+  "cover": "img_9824",
+  "photos": [
+    {
+      "id": "img_9824",
+      "src": "./img_9824.jpg",
+      "date": "2016-03-26",
+      "time": "17:42",
+      "alt": "A cat turns towards the camera while crossing a stone wall.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.5,
+        "shutter": "1/320",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_2029",
+      "src": "./img_2029.jpg",
+      "date": "2017-06-22",
+      "time": "08:08",
+      "alt": "A green frog peers through a diamond-shaped opening in a fence.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 36.8,
+        "aperture": 2.8,
+        "shutter": "1/250",
+        "iso": 125
+      }
+    },
+    {
+      "id": "img_0047",
+      "src": "./img_0047.jpg",
+      "date": "2016-03-27",
+      "time": "18:38",
+      "alt": "One eye of a cat peeks around the edge of a window.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 5,
+        "shutter": "1/80",
+        "iso": 320
+      }
+    }
+  ]
+}

@@ -15,6 +15,6 @@ output/playwright/
 .playwright-cli/
 public/projects/
 public/CV/
+src/photography/series.json.tmp
 output/planetarium-recovery/
 output/planetarium-recovery.zip
-src/photography/*/series.json.tmp

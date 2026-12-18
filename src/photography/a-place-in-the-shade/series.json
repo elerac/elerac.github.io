@@ -1,0 +1,265 @@
+{
+  "title": "A Place in the Shade",
+  "japanese": "日陰の居場所",
+  "order": 4,
+  "statement": "Three days in Marbella and Málaga in March 2026. Striped awnings, palm shadows and a pair of empty chairs overlooking a square.",
+  "cover": "img_0283",
+  "photos": [
+    {
+      "id": "img_0247",
+      "src": "./img_0247.jpg",
+      "date": "2026-03-10",
+      "time": "17:47",
+      "alt": "A display of striped awning fabrics fills a shop window.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 40,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0249-2",
+      "src": "./img_0249-2.jpg",
+      "date": "2026-03-10",
+      "time": "17:54",
+      "alt": "Green striped awnings wrap around the corner of a yellow and white building.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 20,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0258",
+      "src": "./img_0258.jpg",
+      "date": "2026-03-11",
+      "time": "08:32",
+      "alt": "Palm shadows reach up a wall of balconies with orange awnings.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/1200",
+        "iso": 16,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0268",
+      "src": "./img_0268.jpg",
+      "date": "2026-03-11",
+      "time": "10:02",
+      "alt": "Two chairs face each other beside coloured glass doors.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/390",
+        "iso": 50,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0278",
+      "src": "./img_0278.jpg",
+      "date": "2026-03-11",
+      "time": "13:26",
+      "alt": "A person sits in the shade of palms beside the sea.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/800",
+        "iso": 20,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0283",
+      "src": "./img_0283.jpg",
+      "date": "2026-03-11",
+      "time": "13:27",
+      "alt": "A wooden frame on the beach surrounds a person and a dog facing the sea.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 16,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0307",
+      "src": "./img_0307.jpg",
+      "date": "2026-03-11",
+      "time": "13:56",
+      "alt": "An orange loader crosses the sand against a blue horizon.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 25,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0313",
+      "src": "./img_0313.jpg",
+      "date": "2026-03-11",
+      "time": "14:20",
+      "alt": "A woman relaxes on a shaded terrace overlooking the sea.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 25,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0319",
+      "src": "./img_0319.jpg",
+      "date": "2026-03-11",
+      "time": "15:57",
+      "alt": "Diners in colourful chairs gather at a long table on the beach.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/670",
+        "iso": 20,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0321",
+      "src": "./img_0321.jpg",
+      "date": "2026-03-11",
+      "time": "16:06",
+      "alt": "Two people sit beside a white hut on a palm-lined promenade.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/800",
+        "iso": 16,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0330",
+      "src": "./img_0330.jpg",
+      "date": "2026-03-11",
+      "time": "16:31",
+      "alt": "Three blue-trimmed windows punctuate a yellow facade.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/1100",
+        "iso": 20,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0343",
+      "src": "./img_0343.jpg",
+      "date": "2026-03-11",
+      "time": "17:01",
+      "alt": "White walls frame a narrow strip of blue sky overhead.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 6.765mm f/1.78",
+        "focalLength": 6.764999865652793,
+        "aperture": 1.8,
+        "shutter": "1/1200",
+        "iso": 80,
+        "focalLength35mm": 24
+      }
+    },
+    {
+      "id": "img_0361",
+      "src": "./img_0361.jpg",
+      "date": "2026-03-11",
+      "time": "18:59",
+      "alt": "Evening light catches red and white striped awnings.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/190",
+        "iso": 40,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0382",
+      "src": "./img_0382.jpg",
+      "date": "2026-03-12",
+      "time": "11:18",
+      "alt": "Palm trunks cast long shadows across rows of balconies.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 20,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0385",
+      "src": "./img_0385.jpg",
+      "date": "2026-03-12",
+      "time": "11:19",
+      "alt": "Pedestrians walk down a narrow lane lit by golden sunlight.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "aperture": 2.8,
+        "shutter": "1/120",
+        "iso": 64,
+        "focalLength35mm": 100
+      }
+    },
+    {
+      "id": "img_0387",
+      "src": "./img_0387.jpg",
+      "date": "2026-03-12",
+      "time": "11:47",
+      "alt": "Two empty chairs and a small table overlook a busy square.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 6.765mm f/1.78",
+        "focalLength": 6.764999865652793,
+        "aperture": 1.8,
+        "shutter": "1/2800",
+        "iso": 64,
+        "focalLength35mm": 24
+      }
+    }
+  ]
+}

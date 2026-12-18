@@ -1,0 +1,114 @@
+{
+  "title": "Behind Glass",
+  "japanese": "ガラスの向こう",
+  "order": 9,
+  "statement": "From a crowd at the aquarium to the fine threads trailing a jellyfish.",
+  "cover": "img_1109",
+  "photos": [
+    {
+      "id": "img_7775",
+      "src": "./img_7775.jpg",
+      "date": "2019-03-30",
+      "time": "15:37",
+      "alt": "Visitors stand in silhouette as a whale shark swims past.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.2,
+        "shutter": "1/80",
+        "iso": 640
+      }
+    },
+    {
+      "id": "107a6379",
+      "src": "./107a6379.jpg",
+      "date": "2025-03-04",
+      "time": "11:53",
+      "alt": "A hammerhead shark passes beneath a shaft of light.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 2.8,
+        "shutter": "1/200",
+        "iso": 800
+      }
+    },
+    {
+      "id": "img_1041",
+      "src": "./img_1041.jpg",
+      "date": "2016-08-23",
+      "time": "16:00",
+      "alt": "Slender fish emerge from a cluster of dark tubes.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 1.8,
+        "shutter": "1/80",
+        "iso": 2000
+      }
+    },
+    {
+      "id": "img_1109",
+      "src": "./img_1109.jpg",
+      "date": "2016-08-23",
+      "time": "17:52",
+      "alt": "A reptile’s eye rises above a ridge of mottled scales.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.5,
+        "shutter": "1/60",
+        "iso": 500
+      }
+    },
+    {
+      "id": "img_1157",
+      "src": "./img_1157.jpg",
+      "date": "2016-08-23",
+      "time": "19:08",
+      "alt": "Spotted jellyfish glow against blue water.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "1/80",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a6350",
+      "src": "./107a6350.jpg",
+      "date": "2025-03-04",
+      "time": "11:24",
+      "alt": "Fine tentacles trail from a translucent bell in blue light.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 2.8,
+        "shutter": "1/80",
+        "iso": 1600
+      }
+    },
+    {
+      "id": "img_1155",
+      "src": "./img_1155.jpg",
+      "date": "2016-08-23",
+      "time": "19:05",
+      "alt": "A pale jellyfish drifts against a nearly black background.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "1/80",
+        "iso": 800
+      }
+    }
+  ]
+}

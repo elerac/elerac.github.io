@@ -63,6 +63,7 @@ const capture = z.strictObject({
   lens: z.string().trim().min(1).optional(),
   telescope: z.string().trim().min(1).optional(),
   focalLength: z.number().positive().optional(),
+  focalLength35mm: z.number().positive().optional(),
   aperture: z.number().positive().optional(),
   shutter: z.string().regex(/^(?:1\/[1-9]\d*|\d+(?:\.\d+)?)$/).refine(value => parseFloat(value) > 0).optional(),
   iso: z.number().int().positive().optional(),

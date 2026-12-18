@@ -1,6 +1,7 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import type { InferGetStaticPropsType } from 'astro';
+import PhotoThumbnail from '../../components/PhotoThumbnail.astro';
 import Site from '../../layouts/Site.astro';
 import Icon from '../../components/Icon.astro';
 import SeriesMeta from '../../components/SeriesMeta.astro';
@@ -30,7 +31,7 @@ const preview = await getImage({ src: cover.src, width: 1200, format: 'jpg' });
     <div class:list={['prints', { 'three-columns': threeColumns }]}>
       {works.map(({ src, alt, href, id }, i) => (
         <a href={href} aria-label={alt} id={'work-' + id}>
-          <Image src={src} alt={alt} {...thumbnail}
+          <PhotoThumbnail src={src} alt={alt}
             widths={src.width > 1024 && src.width > src.height ? [...thumbnail.widths, 1440] : thumbnail.widths}
             sizes={`${i === 0 ? '' : 'auto, '}${threeColumns ? '(min-width: 1021px) min(30vw, 474px), ' : ''}min(44vw, 730px)`}
             priority={i === 0}/>
@@ -47,10 +48,10 @@ const preview = await getImage({ src: cover.src, width: 1200, format: 'jpg' });
   h1 { margin-bottom: 12px }
   .summary p { max-width: 44ch; color: var(--muted); text-wrap: pretty }
   .prints { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 34px clamp(20px, 2.5vw, 40px) }
-  .prints img { width: 100%; aspect-ratio: 3/2; object-fit: contain; background: #08090a }
+  .prints :global(picture) { aspect-ratio: 3/2 }
   .prints span { display: block; margin-top: 12px; color: var(--muted); font: .8rem var(--mono) }
   .prints a:hover span { color: white }
-  .prints a:target img { outline: 1px solid var(--muted); outline-offset: 4px }
+  .prints a:target :global(picture) { outline: 1px solid var(--muted); outline-offset: 4px }
   @media(min-width: 1021px) {
     .prints.three-columns { grid-template-columns: repeat(3,minmax(0,1fr)) }
   }

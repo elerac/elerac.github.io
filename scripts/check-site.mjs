@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { parse } from 'parse5';
+import sharp from 'sharp';
 import config from '../astro.config.mjs';
+import { photoRights } from './photo-rights.mjs';
 
 // Use the emitted filenames, including case, even on a case-insensitive Mac.
 const origin = new URL(config.site).origin;
@@ -10,6 +12,7 @@ const files = new Set(readdirSync('dist', { recursive: true, withFileTypes: true
   .map(entry => relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/')));
 const anchors = new Map();
 const references = [];
+const photoAssets = new Set();
 const pages = [];
 const errors = [];
 
@@ -57,6 +60,9 @@ for (const file of files) {
 
 for (const { file, url } of references) {
   const target = decodeURIComponent(url.pathname.slice(1)) + (url.pathname.endsWith('/') ? 'index.html' : '');
+  if ((file === 'photo.html' || file.startsWith('photo/')) && /^_astro\/.*\.(?:avif|webp|jpe?g)$/i.test(target)) {
+    photoAssets.add(target);
+  }
   const id = decodeURIComponent(url.hash.slice(1));
   if (!files.has(target) || (id && anchors.has(target) && !anchors.get(target).has(id))) {
     errors.push(file + ' → ' + url.pathname + url.hash);
@@ -64,6 +70,15 @@ for (const { file, url } of references) {
 }
 if (!pages.length) errors.push('No indexable pages found');
 if (errors.length) throw new Error([...new Set(errors)].join('\n'));
+
+// Catch missing credits and accidental metadata leaks, including cached
+// renditions, social previews and the full-size links in the viewer.
+if (files.has('photo.html') && !photoAssets.size) throw new Error('No portfolio images found');
+for (const file of photoAssets) {
+  const { xmpAsString, exif, iptc } = await sharp(join('dist', file)).metadata();
+  if (exif || iptc || xmpAsString !== photoRights) throw new Error('Unexpected photo metadata: ' + file);
+}
+console.log(`Checked rights metadata on ${photoAssets.size} portfolio images.`);
 
 const entries = pages.sort().map(url => '  <url><loc>' + url.replaceAll('&', '&amp;') + '</loc></url>');
 writeFileSync('dist/sitemap.xml', [

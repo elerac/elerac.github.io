@@ -32,10 +32,12 @@ export function readCapture(exif) {
   const photo = tags.Photo ?? {};
   const iso = [photo.ISOSpeedRatings, photo.ISOSpeed, photo.RecommendedExposureIndex]
     .find(value => Number.isInteger(value) && value > 0 && value !== 65535);
+  const camera = model(tags.Image?.Model);
   const capture = {
-    camera: model(tags.Image?.Model),
+    camera: camera === 'Canon EOS R6m2' ? 'Canon EOS R6 Mark II' : camera,
     lens: model(photo.LensModel),
     focalLength: positive(photo.FocalLength),
+    focalLength35mm: positive(photo.FocalLengthIn35mmFilm),
     aperture: positive(photo.FNumber),
     shutter: shutter(photo.ExposureTime),
     iso,

@@ -33,6 +33,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check
+      # Astro keys local derivatives by source and transform. Reuse unchanged
+      # images across additions, but start fresh when the encoder changes.
+      - name: Cache Astro images
+        uses: actions/cache@v5
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs', 'scripts/photo-service.mjs', 'scripts/photo-rights.mjs') }}-${{ hashFiles('src/**/*.jpg', 'src/**/*.jpeg', 'src/**/*.png', 'src/**/*.webp', 'src/portfolio.ts', 'src/components/PhotoThumbnail.astro', 'src/pages/photo/**/*.astro') }}
+          restore-keys: |
+            astro-images-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs', 'scripts/photo-service.mjs', 'scripts/photo-rights.mjs') }}-
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:

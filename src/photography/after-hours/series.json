@@ -1,0 +1,159 @@
+{
+  "title": "After Hours",
+  "japanese": "灯りの中の人",
+  "order": 5,
+  "statement": "As daylight fades, shop windows and passing headlights pick out figures on the street.",
+  "cover": "107a0387",
+  "photos": [
+    {
+      "id": "107a6847",
+      "src": "./107a6847.jpg",
+      "date": "2025-06-14",
+      "time": "19:28",
+      "alt": "Headlights and green signals reflect on a wet city street.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF28-70mm F2.8 IS STM",
+        "focalLength": 50,
+        "aperture": 2.8,
+        "shutter": "1/60",
+        "iso": 500
+      }
+    },
+    {
+      "id": "107a6856",
+      "src": "./107a6856.jpg",
+      "date": "2025-06-14",
+      "time": "19:44",
+      "alt": "A bright food stand lights the pavement across the street.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF28-70mm F2.8 IS STM",
+        "focalLength": 35,
+        "aperture": 2.8,
+        "shutter": "1/100",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a6837",
+      "src": "./107a6837.jpg",
+      "date": "2025-06-13",
+      "time": "21:43",
+      "alt": "A pedestrian passes a shop window and a red light.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF28-70mm F2.8 IS STM",
+        "focalLength": 50,
+        "aperture": 2.8,
+        "shutter": "1/80",
+        "iso": 800
+      }
+    },
+    {
+      "id": "107a4606",
+      "src": "./107a4606.jpg",
+      "date": "2024-07-10",
+      "time": "19:56",
+      "alt": "Customers gather at a yellow storefront under a deep blue sky.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 35,
+        "aperture": 4,
+        "shutter": "1/60",
+        "iso": 160
+      }
+    },
+    {
+      "id": "107a0387",
+      "src": "./107a0387.jpg",
+      "date": "2023-09-16",
+      "time": "21:45",
+      "alt": "Two silhouettes stand in a band of amber light beneath blue steel beams.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 105,
+        "aperture": 4.5,
+        "shutter": "1/125",
+        "iso": 10000
+      }
+    },
+    {
+      "id": "107a5479",
+      "src": "./107a5479.jpg",
+      "date": "2024-10-25",
+      "time": "21:09",
+      "alt": "Figures pass between trees in front of a brightly lit glass entrance.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "EF50mm f/1.8 STM",
+        "focalLength": 50,
+        "aperture": 1.8,
+        "shutter": "1/60",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "img_0672",
+      "src": "./img_0672.jpg",
+      "date": "2016-10-25",
+      "time": "18:17",
+      "alt": "A person stands in a pool of light beneath a tall metal tank.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 18.138,
+        "aperture": 2.5,
+        "shutter": "1/100",
+        "iso": 1000
+      }
+    },
+    {
+      "id": "107a0374",
+      "src": "./107a0374.jpg",
+      "date": "2023-09-16",
+      "time": "18:45",
+      "alt": "A figure leans over a railing with blurred lights across the water.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 105,
+        "aperture": 4,
+        "shutter": "1/40",
+        "iso": 12800
+      }
+    },
+    {
+      "id": "107a0377",
+      "src": "./107a0377.jpg",
+      "date": "2023-09-16",
+      "time": "18:48",
+      "alt": "People stand by the water across from illuminated towers.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 105,
+        "aperture": 4,
+        "shutter": "1/50",
+        "iso": 12800
+      }
+    },
+    {
+      "id": "107a2313",
+      "src": "./107a2313.jpg",
+      "date": "2023-10-13",
+      "time": "21:13",
+      "alt": "Two arches and their reflections form coloured loops on the water.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 4.5,
+        "shutter": "0.6",
+        "iso": 400
+      }
+    }
+  ]
+}

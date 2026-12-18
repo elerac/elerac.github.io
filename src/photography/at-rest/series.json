@@ -1,0 +1,71 @@
+{
+  "title": "At Rest",
+  "japanese": "ひと休み",
+  "order": 10,
+  "statement": "Cats shelter from the rain and stretch out in the sun. Three sparrows share a railing. On the beach, a dog turns to face its companion.",
+  "cover": "img_0217",
+  "photos": [
+    {
+      "id": "img_0217",
+      "src": "./img_0217.jpg",
+      "date": "2016-08-29",
+      "time": "08:42",
+      "alt": "Cats shelter beside parked bicycles as rain splashes on the pavement.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 36.8,
+        "aperture": 2.8,
+        "shutter": "1/200",
+        "iso": 640
+      }
+    },
+    {
+      "id": "107a3429",
+      "src": "./107a3429.jpg",
+      "date": "2024-03-30",
+      "time": "14:52",
+      "alt": "A ginger cat sits in a patch of sunlight, one hind leg stretched out.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "24.0 mm",
+        "focalLength": 24,
+        "aperture": 1.4,
+        "shutter": "1/5000",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_0344",
+      "src": "./img_0344.jpg",
+      "date": "2026-03-11",
+      "time": "17:10",
+      "alt": "Three sparrows perch along a black balcony railing above potted plants.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "focalLength35mm": 100,
+        "aperture": 2.8,
+        "shutter": "1/240",
+        "iso": 40
+      }
+    },
+    {
+      "id": "img_0290",
+      "src": "./img_0290.jpg",
+      "date": "2026-03-11",
+      "time": "13:30",
+      "alt": "A dog turns towards a person sitting on the beach with their back to the camera.",
+      "capture": {
+        "camera": "iPhone 17 Pro",
+        "lens": "iPhone 17 Pro back triple camera 16.891mm f/2.8",
+        "focalLength": 16.890625,
+        "focalLength35mm": 100,
+        "aperture": 2.8,
+        "shutter": "1/640",
+        "iso": 20
+      }
+    }
+  ]
+}

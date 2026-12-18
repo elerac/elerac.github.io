@@ -1,0 +1,84 @@
+{
+  "title": "Where Light Falls",
+  "japanese": "光の落ちる場所",
+  "order": 1,
+  "statement": "From a skylight to a path under the trees, then back indoors, light draws a different pattern on each surface.",
+  "cover": "107a3763",
+  "photos": [
+    {
+      "id": "107a3630",
+      "src": "./107a3630.jpg",
+      "date": "2024-04-13",
+      "time": "15:15",
+      "alt": "A view straight up through the angular balconies of an atrium to a gridded skylight.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 24,
+        "aperture": 8,
+        "shutter": "1/320",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a2419",
+      "src": "./107a2419.jpg",
+      "date": "2023-10-31",
+      "time": "15:39",
+      "alt": "People walk through a passage framed by timber beams and glass.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 24,
+        "aperture": 9,
+        "shutter": "1/60",
+        "iso": 640
+      }
+    },
+    {
+      "id": "107a3756",
+      "src": "./107a3756.jpg",
+      "date": "2024-04-27",
+      "time": "11:52",
+      "alt": "Empty benches flank a path patterned with leaf shadows.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 105,
+        "aperture": 4,
+        "shutter": "1/200",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a3763",
+      "src": "./107a3763.jpg",
+      "date": "2024-04-27",
+      "time": "11:58",
+      "alt": "Three figures cross a grid of shadows on a sunlit floor.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 24,
+        "aperture": 8,
+        "shutter": "1/250",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a4967",
+      "src": "./107a4967.jpg",
+      "date": "2024-08-15",
+      "time": "16:21",
+      "alt": "Light from tall windows falls in narrow rectangles across wooden floorboards.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF24-105mm F4 L IS USM",
+        "focalLength": 50,
+        "aperture": 4,
+        "shutter": "1/640",
+        "iso": 100
+      }
+    }
+  ]
+}

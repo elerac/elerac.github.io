@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 ---
 <dialog aria-label="Enlarged photograph">
   <div class="viewport" tabindex="0" role="group" aria-label="Photograph"></div>
+  <p role="status"></p>
   <form method="dialog">
     <button type="button" class="zoom">Zoom in</button>
     <button>Close <Icon name="close" size={17}/></button>
@@ -14,7 +15,12 @@ import Icon from './Icon.astro';
   const dialog = document.querySelector('dialog')!;
   const viewport = dialog.querySelector<HTMLElement>('.viewport')!;
   const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
+  const status = dialog.querySelector('p')!;
   let image: HTMLImageElement;
+  let original: HTMLImageElement;
+  let print: HTMLAnchorElement;
+  let requestedWidth = 0;
+  let upgrade: HTMLImageElement | undefined;
   let width: number;
   let ratio: number;
   let zoomed = false;
@@ -25,6 +31,34 @@ import Icon from './Icon.astro';
     return Math.min(width, element.clientWidth, element.clientHeight * ratio);
   }
 
+  // Keep the decoded preview in place while the browser selects a sharper version.
+  async function sharpen(size: number) {
+    if (size <= requestedWidth || !original.srcset) return;
+    requestedWidth = size;
+    const next = new Image();
+    upgrade = next;
+    next.sizes = Math.ceil(size) + 'px';
+    // On a large display the full image can already fit in the open dialog.
+    next.srcset = (zoomed || size >= width) && width > Number(original.getAttribute('width'))
+      ? original.srcset + ', ' + print.href + ' ' + width + 'w'
+      : original.srcset;
+    const timer = window.setTimeout(() => {
+      if (upgrade === next) status.textContent = 'Loading more detail…';
+    }, 350);
+    try {
+      await next.decode();
+      if (upgrade !== next) return;
+      image.src = next.currentSrc;
+      status.textContent = '';
+    } catch {
+      if (upgrade !== next) return;
+      requestedWidth = 0;
+      status.textContent = 'Higher resolution unavailable.';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function render() {
     if (!dialog.open) return;
     const fit = fittedWidth(viewport);
@@ -32,37 +66,58 @@ import Icon from './Icon.astro';
     zoom.textContent = zoomed ? 'Fit to screen' : 'Zoom in';
     const size = Math.min(width, fit * (zoomed ? 2 : 1));
     image.style.width = size + 'px';
+    sharpen(size);
     viewport.scrollLeft = size * focusX - viewport.clientWidth / 2;
     viewport.scrollTop = size / ratio * focusY - viewport.clientHeight / 2;
   }
 
   function openViewer(event: MouseEvent) {
-    const print = stage.querySelector<HTMLAnchorElement>('.print')!;
-    const original = print.querySelector('img')!;
-    width = Number(original.getAttribute('width'));
-    ratio = width / Number(original.getAttribute('height'));
+    if (dialog.open || stage.closest('[aria-busy="true"]')) return;
+    print = stage.querySelector<HTMLAnchorElement>('.print')!;
+    original = print.querySelector('img')!;
+    width = Number(print.dataset.fullWidth);
+    ratio = Number(original.getAttribute('width')) / Number(original.getAttribute('height'));
     // Zoom around the tapped detail, accounting for any letterboxing.
     const rect = original.getBoundingClientRect();
     const displayed = fittedWidth(original);
     const fromImage = event.currentTarget === stage && event.detail > 0;
     focusX = fromImage ? .5 + (event.clientX - rect.left - rect.width / 2) / displayed : .5;
     focusY = fromImage ? .5 + (event.clientY - rect.top - rect.height / 2) * ratio / displayed : .5;
-    if (image?.src !== print.href) {
-      image = new Image();
-      image.draggable = false;
-      image.alt = original.alt;
-      image.src = print.href;
-      image.style.aspectRatio = String(ratio);
-      viewport.replaceChildren(image);
-    }
+    image = new Image();
+    image.draggable = false;
+    image.alt = original.alt;
+    image.src = original.currentSrc || original.src;
+    image.style.aspectRatio = String(ratio);
+    viewport.replaceChildren(image);
+    requestedWidth = 0;
+    status.textContent = '';
     dialog.showModal();
+    // Give Back one step for the overlay without changing the shared URL.
+    if (!history.state?.photoZoom) history.pushState({ photoZoom: true }, '');
     // A landscape photograph often already fills the width of a phone.
     zoomed = fittedWidth(viewport) < width && fittedWidth(viewport) <= displayed * 1.05;
     render();
   }
 
+  // Only user dismissals consume history. The asynchronous close event can
+  // arrive after Forward has already opened the dialog again.
+  let dismissing = false;
+  function dismiss(event: Event) {
+    event.preventDefault();
+    if (dismissing || !dialog.open) return;
+    dismissing = true;
+    if (history.state?.photoZoom) history.back();
+    else dialog.close();
+  }
   expand.hidden = false;
+  dialog.addEventListener('cancel', dismiss);
+  dialog.addEventListener('submit', dismiss);
+  dialog.addEventListener('close', () => {
+    dismissing = false;
+    if (!dialog.open) upgrade = undefined;
+  });
   expand.addEventListener('click', openViewer);
+  if (history.state?.photoZoom) expand.click();
   stage.addEventListener('click', event => {
     if (!(event.target instanceof Element && event.target.closest('.print'))) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -91,7 +146,7 @@ import Icon from './Icon.astro';
     viewport.scrollTo(drag.left - dx, drag.top - dy);
   });
   viewport.addEventListener('lostpointercapture', () => { drag = undefined; });
-  viewport.addEventListener('click', () => { if (!moved) dialog.close(); });
+  viewport.addEventListener('click', event => { if (!moved) dismiss(event); });
   new ResizeObserver(render).observe(viewport);
 </script>
 <style>
@@ -104,6 +159,8 @@ import Icon from './Icon.astro';
   .viewport { display: flex; overflow: auto; overscroll-behavior: contain; cursor: zoom-out }
   .viewport:focus-visible { outline-offset: -2px }
   .viewport :global(img) { flex: none; max-width: none; margin: auto }
+  p { position: absolute; bottom: 56px; justify-self: center; font-size: .85rem; background: #060606dc; color: white; pointer-events: none }
+  p:not(:empty) { padding: 6px 12px }
   form, button { display: flex; align-items: center; justify-content: center }
   form { gap: 20px; padding-bottom: env(safe-area-inset-bottom) }
   button { gap: 8px; font-size: .87rem; color: var(--text); padding: 14px 12px }

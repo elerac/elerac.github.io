@@ -1,0 +1,96 @@
+{
+  "title": "Himeji",
+  "japanese": "街から見える城",
+  "order": 2,
+  "statement": "The castle comes into view at the end of a rainy street, through cherry branches and above the roofs of Himeji at dusk.",
+  "cover": "img_7462",
+  "photos": [
+    {
+      "id": "img_0274",
+      "src": "./img_0274.jpg",
+      "date": "2016-09-13",
+      "time": "08:42",
+      "alt": "Umbrellas dot a wet avenue leading to Himeji Castle.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 36.8,
+        "aperture": 2.8,
+        "shutter": "1/500",
+        "iso": 125
+      }
+    },
+    {
+      "id": "img_9026",
+      "src": "./img_9026.jpg",
+      "date": "2020-04-04",
+      "time": "14:41",
+      "alt": "Cherry blossoms frame a red bridge and the white castle across the moat.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 6.3,
+        "shutter": "1/800",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_3040",
+      "src": "./img_3040.jpg",
+      "date": "2019-01-13",
+      "time": "17:10",
+      "alt": "Himeji Castle rises above the rooftops against a pale evening sky.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 18.138,
+        "aperture": 5,
+        "shutter": "1/160",
+        "iso": 125
+      }
+    },
+    {
+      "id": "img_7462",
+      "src": "./img_7462.jpg",
+      "date": "2019-01-13",
+      "time": "17:12",
+      "alt": "The setting sun colours one side of the white castle pink.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "shutter": "1/50",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_7734-hdr",
+      "src": "./img_7734-hdr.jpg",
+      "date": "2015-10-24",
+      "time": "17:53",
+      "alt": "A dark path leads to a lit gate with the castle glowing in the distance.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 5.6,
+        "shutter": "2",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_7756",
+      "src": "./img_7756.jpg",
+      "date": "2015-10-24",
+      "time": "18:29",
+      "alt": "In black and white, people cross a wide plaza with Himeji Castle glowing at the far end of the avenue.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.8,
+        "shutter": "1/30",
+        "iso": 3200
+      }
+    }
+  ]
+}

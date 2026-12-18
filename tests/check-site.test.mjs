@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import sharp from 'sharp';
 import config from '../astro.config.mjs';
+import { photoRights } from '../scripts/photo-rights.mjs';
 
 test('build checks case, fragments and image candidates and omits redirects from the sitemap', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'check-site-'));
@@ -30,4 +32,23 @@ test('build checks case, fragments and image candidates and omits redirects from
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
   assert.ok(sitemap.includes('<loc>' + new URL('/', config.site) + '</loc>'));
   assert.ok(!sitemap.includes('old.html'));
+});
+
+test('the photo build rejects missing rights and private EXIF on zoom images', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'check-photo-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const check = () => promisify(execFile)(process.execPath, [
+    fileURLToPath(new URL('../scripts/check-site.mjs', import.meta.url)),
+  ], { cwd });
+  await mkdir(join(cwd, 'dist/_astro'), { recursive: true });
+  await writeFile(join(cwd, 'dist/photo.html'),
+    `<link rel="canonical" href="${new URL('/photo.html', config.site)}"><a href="/_astro/full.webp">Zoom</a>`);
+  const path = join(cwd, 'dist/_astro/full.webp');
+  const sample = sharp({ create: { width: 10, height: 10, channels: 3, background: 'teal' } });
+  await sample.clone().webp().toFile(path);
+  await assert.rejects(check(), /Unexpected photo metadata/);
+  await sample.clone().withXmp(photoRights).withExif({ IFD0: { Artist: 'Private' } }).webp().toFile(path);
+  await assert.rejects(check(), /Unexpected photo metadata/);
+  await sample.clone().withXmp(photoRights).webp().toFile(path);
+  await check();
 });

@@ -1,0 +1,23 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { thumbnail, type Work } from '../portfolio';
+
+interface Props {
+  src: Work['src'];
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  priority?: boolean;
+}
+const { src, alt, sizes, widths = thumbnail.widths, priority = false } = Astro.props;
+// Use separate quality scales for AVIF and the WebP fallback.
+const avif = await getImage({ src, width: thumbnail.width, widths, format: 'avif', quality: 70 });
+---
+<picture>
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes}/>
+  <Image src={src} alt={alt} {...thumbnail} widths={widths} sizes={sizes} priority={priority}/>
+</picture>
+<style>
+  picture { display: block; min-width: 0; min-height: 0; background: #08090a }
+  img { width: 100%; height: 100%; object-fit: contain }
+</style>

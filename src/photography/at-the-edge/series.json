@@ -1,0 +1,39 @@
+{
+  "title": "At the Edge",
+  "japanese": "先端に立つ",
+  "order": 11,
+  "statement": "One figure faces the sea in March. Another stands beneath the stars in November.",
+  "cover": "img_9798",
+  "photos": [
+    {
+      "id": "img_9798",
+      "src": "./img_9798.jpg",
+      "date": "2016-03-26",
+      "time": "17:04",
+      "alt": "A lone figure stands at the end of a rocky pier in the glare of the sea.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 6.3,
+        "shutter": "1/500",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_2226",
+      "src": "./img_2226.jpg",
+      "date": "2016-11-26",
+      "time": "00:50",
+      "alt": "A silhouette stands against the stars above a line of distant lights.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "10",
+        "iso": 2000
+      }
+    }
+  ]
+}

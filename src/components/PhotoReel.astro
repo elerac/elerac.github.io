@@ -5,6 +5,13 @@ import Icon from './Icon.astro';
 
 interface Props { photos: Work[]; cropY: Record<string, number> }
 const { photos, cropY } = Astro.props;
+// Match the .wrap and landscape .viewport height limits for the eager cover.
+// Lazy slides can use their actual laid-out widths.
+const coverSizes = [
+  '(orientation: landscape) and (max-width: 560px) min(90.4vw, (100svh - 148px) * 16 / 9)',
+  '(orientation: landscape) and (max-height: 580px) min(90.4vw, (100svh - 114px) * 16 / 9)',
+  'min(90.4vw, clamp(720px, (100svh - clamp(88px, 12svh, 120px) - 84px) * 16 / 9, 1560px))',
+].join(', ');
 const number = (n: number) => String(n).padStart(2, '0');
 ---
 <section class="reel wrap" aria-label="Photography" aria-roledescription="carousel">
@@ -46,12 +53,15 @@ const number = (n: number) => String(n).padStart(2, '0');
         <div class="frame" data-current={i === 0 || undefined}>
           <a href={href} draggable="false" class:list={{ wide: cropY[key] != null && src.width > src.height }}
             style={cropY[key] != null ? { '--focus-y': cropY[key] + '%' } : undefined}>
-            <Image src={src} alt={alt} draggable="false" width={Math.min(src.width, 2560)}
-              {...photograph}
-              sizes={src.width < src.height ? 'min(41vw, 66vh)' : 'min(91vw, 1560px)'}
+            <Image src={src} alt={alt} draggable="false" {...photograph(src)}
+              sizes={(i === 0 ? '' : 'auto, ') + (src.width < src.height ? 'min(41vw, 66vh)' : coverSizes)}
               loading={i === 0 ? 'eager' : 'lazy'}
               fetchpriority={i === 0 ? 'high' : 'low'}/>
           </a>
+          <div class="load-error" hidden>
+            <p>Could not load photograph.</p>
+            <button type="button">Try again</button>
+          </div>
         </div>
       ))}
     </div>
@@ -88,16 +98,50 @@ const number = (n: number) => String(n).padStart(2, '0');
     function select() {
       const current = reel.selectedScrollSnap();
       index.textContent = String(current + 1).padStart(2, '0');
-      const keepFocus = links.some(link => link.matches(':focus-visible'));
+      const keepFocus = viewport.querySelector(':focus-visible') !== null;
       frames.forEach((frame, i) => {
         frame.toggleAttribute('data-current', i === current);
         captions[i].toggleAttribute('hidden', i !== current);
-        links[i].inert = i !== current;
+        frame.inert = i !== current;
         marks[i].ariaCurrent = i === current ? 'true' : null;
       });
-      if (keepFocus) links[current].focus({ preventScroll: true });
-      if (!root.hasAttribute('data-playing')) status.textContent = links[current].querySelector('img')!.alt;
+      const failed = links[current].hidden;
+      if (failed) play(false);
+      if (keepFocus) {
+        const target = failed ? frames[current].querySelector('button')! : links[current];
+        target.focus({ preventScroll: true });
+      }
+      if (!root.hasAttribute('data-playing')) {
+        status.textContent = failed ? 'Could not load photograph.' : links[current].querySelector('img')!.alt;
+      }
     }
+
+    frames.forEach((frame, i) => {
+      const link = links[i];
+      const image = link.querySelector('img')!;
+      const error = frame.querySelector<HTMLElement>('.load-error')!;
+      const retry = error.querySelector('button')!;
+      function failed() {
+        const focused = document.activeElement === link;
+        link.hidden = true;
+        error.hidden = false;
+        if (reel.selectedScrollSnap() === i) {
+          play(false);
+          status.textContent = 'Could not load photograph.';
+          if (focused) retry.focus({ preventScroll: true });
+        }
+      }
+      image.addEventListener('error', failed);
+      // The initial image can fail before this script runs.
+      if (image.complete && !image.naturalWidth) failed();
+      retry.addEventListener('click', () => {
+        error.hidden = true;
+        link.hidden = false;
+        link.focus({ preventScroll: true });
+        status.textContent = '';
+        image.src = image.src;
+      });
+    });
 
     // Embla disables looping if the strip is too short to fill the viewport.
     function next() {
@@ -157,6 +201,8 @@ const number = (n: number) => String(n).padStart(2, '0');
     height: clamp(56.25cqw, var(--cover-height), 66.667cqw);
   }
   .frame { display: grid; place-items: center; flex: 0 0 100%; height: 100%; margin-right: 18px }
+  .load-error { text-align: center; color: var(--muted); font-size: .9rem }
+  .load-error button { padding: 14px; color: var(--text); text-decoration: underline }
   .frame a {
     display: block; height: 100%; max-width: 100%; min-width: 0; min-height: 0;
     user-select: none; touch-action: pan-y pinch-zoom;
@@ -180,8 +226,8 @@ const number = (n: number) => String(n).padStart(2, '0');
   .toggle { margin-right: 6px }
   .toggle span { display: flex }
   [data-playing] .play, .reel:not([data-playing]) .pause { display: none }
-  .marks { display: flex; width: clamp(120px, 10vw, 180px) }
-  .marks button { flex: 1; min-width: 0 }
+  .marks { display: flex }
+  .marks button { width: 24px }
   .marks span { display: block; width: 100%; height: 1px; background: #515255 }
   .marks button:hover span { background: #a4a4a4 }
   .marks button:has(~ [aria-current]) span { background: #ececec }
@@ -198,6 +244,7 @@ const number = (n: number) => String(n).padStart(2, '0');
     time { font-size: .68rem; margin-left: .4em }
     .position { grid-area: 3 / 1 / 4 / -1; font-size: .68rem; gap: 12px; margin-block: -12px }
     .marks { flex: 1 }
+    .marks button { flex: 1; min-width: 0 }
     .actions { grid-column: 2; gap: 0 }
     .toggle { margin-right: 0 }
   }

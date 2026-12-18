@@ -1,0 +1,69 @@
+{
+  "title": "Before Sunrise",
+  "japanese": "日の出前",
+  "order": 14,
+  "statement": "On 9 March 2019, the Milky Way faded into the morning light between 04:30 and 05:39.",
+  "cover": "img_7611",
+  "photos": [
+    {
+      "id": "img_7584",
+      "src": "./img_7584.jpg",
+      "date": "2019-03-09",
+      "time": "04:30",
+      "alt": "A seated figure looks up at the Milky Way from a rocky rise.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "20",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "img_7611",
+      "src": "./img_7611.jpg",
+      "date": "2019-03-09",
+      "time": "05:04",
+      "alt": "A person sits beside a fence as the horizon begins to brighten.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "20",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "img_7621",
+      "src": "./img_7621.jpg",
+      "date": "2019-03-09",
+      "time": "05:24",
+      "alt": "The Milky Way fades above dark trees in the pale light of dawn.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.2,
+        "shutter": "20",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "img_7643",
+      "src": "./img_7643.jpg",
+      "date": "2019-03-09",
+      "time": "05:39",
+      "alt": "A thin orange band separates a dark ridge from the blue sky.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 5.6,
+        "shutter": "30",
+        "iso": 100
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "title": "In Transit",
+  "japanese": "行き交う",
+  "order": 3,
+  "statement": "A clock rises above the benches at Osaka Station. Long shadows give way to overhead wires at dusk and a red train under the platform lights.",
+  "cover": "img_0088",
+  "photos": [
+    {
+      "id": "img_0018",
+      "src": "./img_0018.jpg",
+      "date": "2016-03-03",
+      "time": "15:47",
+      "alt": "A large clock overlooks benches and passengers at Osaka Station.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 6.3,
+        "shutter": "1/80",
+        "iso": 320
+      }
+    },
+    {
+      "id": "107a6486",
+      "src": "./107a6486.jpg",
+      "date": "2025-03-29",
+      "time": "14:34",
+      "alt": "Commuters appear in silhouette against the bright street outside the station.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF28-70mm F2.8 IS STM",
+        "focalLength": 50,
+        "aperture": 5.6,
+        "shutter": "1/320",
+        "iso": 100
+      }
+    },
+    {
+      "id": "107a6875",
+      "src": "./107a6875.jpg",
+      "date": "2025-06-15",
+      "time": "13:35",
+      "alt": "Four pedestrians pass a food cart in bright sunlight.",
+      "capture": {
+        "camera": "Canon EOS R6 Mark II",
+        "lens": "RF28-70mm F2.8 IS STM",
+        "focalLength": 50,
+        "aperture": 2.8,
+        "shutter": "1/4000",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_0088",
+      "src": "./img_0088.jpg",
+      "date": "2016-03-03",
+      "time": "17:20",
+      "alt": "A long shadow stretches behind a person walking through golden light.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 5,
+        "shutter": "1/640",
+        "iso": 100
+      }
+    },
+    {
+      "id": "img_0256",
+      "src": "./img_0256.jpg",
+      "date": "2016-09-08",
+      "time": "18:16",
+      "alt": "Overhead wires cross the orange sky above a train at dusk.",
+      "capture": {
+        "camera": "Canon PowerShot G7 X Mark II",
+        "lens": "8.8-36.8 mm",
+        "focalLength": 36.8,
+        "aperture": 4,
+        "shutter": "1/500",
+        "iso": 125
+      }
+    },
+    {
+      "id": "img_3895",
+      "src": "./img_3895.jpg",
+      "date": "2017-09-18",
+      "time": "23:36",
+      "alt": "A red train stands beneath wires and platform lamps at night.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "EF40mm f/2.8 STM",
+        "focalLength": 40,
+        "aperture": 7.1,
+        "shutter": "10",
+        "iso": 400
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "title": "Astrophotography",
   "japanese": "天体写真",
-  "order": 1,
+  "order": 7,
   "statement": "From star trails over Himeji Castle to a lunar eclipse photographed through a telescope.",
   "cover": "power-lines",
   "photos": [
@@ -35,6 +35,36 @@
         "aperture": 1.8,
         "shutter": "30",
         "iso": 4000
+      }
+    },
+    {
+      "id": "img_2315",
+      "src": "./img_2315.jpg",
+      "date": "2016-12-03",
+      "time": "00:55",
+      "alt": "An observatory dome opens beneath a dense field of stars.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 1.8,
+        "shutter": "20",
+        "iso": 2500
+      }
+    },
+    {
+      "id": "img_9842",
+      "src": "./img_9842.jpg",
+      "date": "2016-03-26",
+      "time": "21:19",
+      "alt": "A small building glows gold on a grassy hill beneath a blue sky full of stars.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "20",
+        "iso": 2500
       }
     },
     {
@@ -89,6 +119,21 @@
       }
     },
     {
+      "id": "img_6538",
+      "src": "./img_6538.jpg",
+      "date": "2015-09-18",
+      "time": "22:25",
+      "alt": "The Milky Way appears through a narrow gap between dark walls.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2,
+        "shutter": "20",
+        "iso": 2000
+      }
+    },
+    {
       "id": "streak",
       "src": "./streak.jpg",
       "caption": "Perseids",
@@ -103,6 +148,21 @@
         "aperture": 2,
         "shutter": "8",
         "iso": 6400
+      }
+    },
+    {
+      "id": "img_3935",
+      "src": "./img_3935.jpg",
+      "date": "2017-09-19",
+      "time": "02:55",
+      "alt": "Stars fill the sky above the silhouettes of bare branches.",
+      "capture": {
+        "camera": "Canon EOS 6D",
+        "lens": "24mm",
+        "focalLength": 24,
+        "aperture": 2.2,
+        "shutter": "20",
+        "iso": 5000
       }
     },
     {

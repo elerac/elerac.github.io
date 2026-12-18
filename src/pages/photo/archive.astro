@@ -1,9 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import PhotoThumbnail from '../../components/PhotoThumbnail.astro';
 import Site from '../../layouts/Site.astro';
-import { getSeries, thumbnail } from '../../portfolio';
+import { getSeries } from '../../portfolio';
 
-const works = (await getSeries()).flatMap(album => album.works);
+const works = (await getSeries()).filter(album => !album.shared).flatMap(album => album.works);
 works.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || (b.time ?? '').localeCompare(a.time ?? ''));
 const photos = works.map(work => ({ ...work, year: work.date?.slice(0, 4) ?? 'Undated' }));
 const years = [...new Set(photos.map(photo => photo.year))];
@@ -22,9 +22,8 @@ const years = [...new Set(photos.map(photo => photo.year))];
     <div class="prints" data-count={photos.length}>
       {photos.map(({ href, src, alt, year }) => (
         <a href={href} data-year={'year-' + year} style={`--ratio: ${src.width / src.height}`}>
-          <Image src={src} alt={alt} {...thumbnail}
-            sizes="auto, (max-width: 719px) 50vw, min(30vw, 500px)"
-            loading="lazy"/>
+          <PhotoThumbnail src={src} alt={alt}
+            sizes="auto, (max-width: 719px) 50vw, min(30vw, 500px)"/>
         </a>
       ))}
     </div>
@@ -98,7 +97,7 @@ const years = [...new Set(photos.map(photo => photo.year))];
     background: #08090a;
   }
   .prints a:focus-visible { outline-offset: -3px }
-  .prints img { width: 100%; height: 100%; object-fit: contain }
+  .prints :global(picture) { height: 100% }
   .prints[data-count="1"] { justify-content: center; --max-height: min(55svh, 600px) }
   .prints[data-count="2"] { --max-height: 40% }
   .prints[data-count="3"] { --max-height: 28% }

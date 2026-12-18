@@ -1,15 +1,23 @@
 import { ordered } from './collections';
 import portfolio from './data/portfolio.json';
-import { isSeriesId } from './seriesPaths';
+import { resolveSharedSeries } from './seriesPaths';
 
 // Reuse the same generated files and browser cache across galleries.
 export const thumbnail = { width: 800, widths: [160, 240, 320, 360, 480, 640, 800, 1024], quality: 87 };
-export const photograph = { widths: [360, 480, 720, 960, 1200, 1440, 1600, 2048, 2560], quality: 92 };
+
+// Reserve the full resolution for zoom. Round down to keep portraits within 2560px.
+export function photograph(src: Work['src']) {
+  const width = Math.max(1, Math.min(src.width, 2560, Math.floor(src.width * 2560 / src.height)));
+  const widths = [360, 480, 720, 960, 1200, 1440, 1600, 2048].filter(w => w < width);
+  return { width, widths: [...widths, width], quality: 92 };
+}
 
 export async function getSeries() {
-  const series = await ordered('series');
-  return series.map(({ id, data }) => {
-    if (!isSeriesId(id)) throw new Error(`Invalid or reserved series path: ${id}`);
+  const entries = await ordered('series');
+  const series = entries.map(({ id, data }) => ({ id, data, shared: false }));
+  series.push(...resolveSharedSeries(entries, portfolio.sharedSeries));
+  series.sort((a, b) => a.data.order - b.data.order);
+  return series.map(({ id, data, shared }) => {
     const url = `/photo/${id}.html`;
     const works = data.photos.map(photo => ({
       ...photo,
@@ -19,11 +27,11 @@ export async function getSeries() {
       seriesUrl: url,
       series: data.title,
     }));
-    const cover = data.cover ? works.find(work => work.id === data.cover) : works[0];
+    const cover = data.cover === undefined ? works[0] : works.find(work => work.id === data.cover);
     if (!cover) throw new Error(`Missing cover for ${id}: ${data.cover}`);
     const years = works.flatMap(work => work.date ? [work.date.slice(0, 4)] : []).sort();
     const period = [...new Set([years[0], years.at(-1)])].join('–');
-    return { ...data, id, url, works, cover, period };
+    return { ...data, id, url, works, cover, period, shared };
   });
 }
 
@@ -40,14 +48,22 @@ export async function getPhotoHome() {
   }
   const lead = portfolio.cover ? resolve(portfolio.cover) : series[0].cover;
   const opening = [lead, ...portfolio.slideshow.map(resolve)];
-  if (new Set(opening).size !== opening.length) {
+  // Shared series reuse the image object. Reading its .src URL here would
+  // also make Astro ship the full JPEG alongside the optimized images.
+  const openingImages = new Set(opening.map(work => work.src));
+  if (openingImages.size !== opening.length) {
     throw new Error('Duplicate photograph in cover or slideshow in portfolio.json.');
   }
-  const previews: Record<string, string[]> = portfolio.previews;
-  const albums = series.slice(0, 3).map(album => {
-    const picks = (previews[album.id] ?? []).map(id => resolve(`${album.id}/${id}`));
+  const featured = new Set<string>();
+  const albums = portfolio.previews.map(({ series: id, photos }) => {
+    const album = series.find(entry => entry.id === id);
+    if (!album) throw new Error(`Unknown featured series: ${id}`);
+    if (featured.has(id)) throw new Error(`Duplicate featured series: ${id}`);
+    featured.add(id);
+    if (new Set(photos).size !== photos.length) throw new Error(`Duplicate preview photograph in ${id}`);
+    const picks = photos.map(photo => resolve(`${id}/${photo}`));
     const candidates = new Set([...picks, ...album.works]);
-    const pair = [...candidates].filter(work => !opening.includes(work)).slice(0, 2);
+    const pair = [...candidates].filter(work => !openingImages.has(work.src)).slice(0, 2);
     return { title: album.title, url: album.url, pair: pair.length ? pair : [album.cover] };
   });
   const cropY: Record<string, number> = portfolio.cropY;

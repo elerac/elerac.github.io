@@ -7,6 +7,7 @@ import { articleFigures } from './scripts/article-figures.mjs';
 
 export default defineConfig({
   site: 'https://elerac.github.io',
+  image: { service: { entrypoint: './scripts/photo-service.mjs' } },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

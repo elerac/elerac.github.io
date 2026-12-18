@@ -5,8 +5,13 @@ import Icon from './Icon.astro';
 interface Props { work: Work }
 const { work: { capture, date, time, label, notes } } = Astro.props;
 const { camera, lens, telescope, focalLength, aperture, shutter, iso } = capture ?? {};
+const focalLabel = focalLength && `${Math.round(focalLength * 10) / 10} mm`;
+const equivalent = camera?.startsWith('iPhone') ? capture?.focalLength35mm : undefined;
+const lensLabel = camera?.startsWith('iPhone') && focalLabel
+  ? lens?.replace(/\b\d+(?:\.\d+)?mm\s*/, equivalent ? '' : focalLabel + ' ')
+  : lens;
 const settings = [
-  ['Focal length', focalLength && `${focalLength} mm`],
+  equivalent ? ['35mm equiv.', `${equivalent} mm`] : ['Focal length', focalLabel],
   ['Aperture', aperture && `f/${aperture}`],
   ['Shutter speed', shutter && `${shutter} s`],
   ['ISO', iso],
@@ -21,7 +26,7 @@ const taken = date && new Date(date).toLocaleDateString('en-GB', {
       <Icon name="camera" size={23}/>
       <dl>
         {camera && <><dt class="sr-only">Camera</dt><dd>{camera}</dd></>}
-        {lens && <><dt class="sr-only">Lens</dt><dd>{lens}</dd></>}
+        {lens && <><dt class="sr-only">Lens</dt><dd>{lensLabel}</dd></>}
         {telescope && <><dt class="sr-only">Telescope</dt><dd>{telescope}</dd></>}
       </dl>
     </div>
