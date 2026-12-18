@@ -30,32 +30,25 @@ function thumbnails(cover: Work, works: Work[]) {
             ))}
           </div>
           <SeriesMeta period={period} count={works.length}/>
-          <h2>{title} <Icon name="arrow" size={21}/></h2>
+          <h2 class="album-title">{title} <Icon name="arrow" size={16}/></h2>
         </a>
       ))}
     </div>
   </div>
 </Site>
 <style>
+  .gallery-heading .gallery-title { font-size: clamp(2rem, 3vw, 2.75rem) }
   .albums { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 54px clamp(20px,2.4vw,42px) }
   .cover {
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr);
-    gap: 4px 6px; aspect-ratio: 9/4; margin-bottom: 22px;
+    gap: 4px 6px; aspect-ratio: 9/4; margin-bottom: 15px;
   }
   .cover :global(picture:first-child:nth-last-child(3)) { grid-area: 1 / 1 / 3 / 3 }
-  .albums a:hover { text-decoration: none }
-  .albums a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px }
-  .albums h2 {
-    display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
-    margin-top: 10px; font: 400 clamp(1.5rem, 2.1vw, 2rem)/1.15 var(--serif); letter-spacing: -.02em;
-  }
-  .albums :global(svg) { flex-shrink: 0 }
+  .album-title { margin-top: 6px }
   @media(max-width: 1020px) {
     .albums { grid-template-columns: repeat(2, minmax(0,1fr)) }
   }
   @media(max-width: 700px) {
     .albums { grid-template-columns: 1fr; gap: 44px }
-    .cover { margin-bottom: 14px }
-    .albums h2 { margin-top: 7px }
   }
 </style>
