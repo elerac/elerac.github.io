@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import PhotoThumbnail from '../components/PhotoThumbnail.astro';
+import SeriesCover from '../components/SeriesCover.astro';
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import PhotoReel from '../components/PhotoReel.astro';
@@ -21,21 +21,18 @@ const cover = await getImage({ src: opening[0].src, width: Math.min(opening[0].s
     <section class="series" aria-labelledby="series-heading">
       <div class="section-head">
         <h2 id="series-heading">Series</h2>
-        {hasMore && <a class="more" href="/photo/series.html">All series <Icon name="arrow"/></a>}
       </div>
       <div class="albums">
-        {albums.map(({ title, url, pair }) => (
+        {albums.map(({ title, url, previews }) => (
           <a class="album" href={url} aria-label={'View series: ' + title}>
-            <div class="pair">
-              {pair.map(({ src, alt }) => (
-                <PhotoThumbnail src={src} alt={alt}
-                  sizes="auto, (max-width: 700px) 44vw, min(22vw, 380px)"/>
-              ))}
-            </div>
+            <SeriesCover photos={previews}/>
             <h3 class="album-title">{title} <Icon name="arrow" size={16}/></h3>
           </a>
         ))}
       </div>
+      {hasMore && <div class="bottom-link">
+        <a class="more" href="/photo/series.html">All series <Icon name="arrow"/></a>
+      </div>}
     </section>
     <section id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
@@ -45,14 +42,13 @@ const cover = await getImage({ src: opening[0].src, width: Math.min(opening[0].s
   </div>
 </Site>
 <style>
-  .series { margin-top: clamp(58px, 7vw, 108px) }
-  #about { margin-top: clamp(48px, 5.4vw, 88px) }
-  .section-head { border-top: 1px solid var(--line); padding-block: 28px 24px }
+  .series { margin-top: clamp(40px, 4.4vw, 68px) }
+  #about { margin-top: clamp(28px, 3vw, 56px) }
+  .section-head { border-top: 1px solid var(--line); padding-block: 22px 18px }
   .section-head h2, #about h2 { font-size: clamp(1.5rem, 1.95vw, 1.875rem) }
-  .albums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(38px, 4vw, 60px) clamp(20px, 3vw, 50px) }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(5px, .5vw, 9px) }
-  .pair :global(picture) { aspect-ratio: 3/2 }
-  .pair :global(picture:only-child) { grid-column: 1/-1; justify-self: center; width: 50% }
+  .albums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) clamp(20px, 3vw, 50px) }
+  .bottom-link { display: flex; justify-content: flex-end; margin-top: clamp(24px, 2.6vw, 40px) }
+  .bottom-link a { padding-block: 9px }
   .album-title { margin-top: 13px }
   #about { border-top: 1px solid var(--line); padding-top: 32px; color: var(--muted); font-size: .92rem; line-height: 1.7 }
   #about h2 { margin-bottom: .65em }
@@ -62,7 +58,8 @@ const cover = await getImage({ src: opening[0].src, width: Math.min(opening[0].s
     .albums { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   }
   @media(max-width: 700px) {
-    .albums { grid-template-columns: 1fr; gap: 34px }
+    .albums { grid-template-columns: 1fr; gap: 26px }
+    .album-title { margin-top: 10px }
     .section-head { padding-block: 22px 16px }
     #about { padding-top: 24px; font-size: .875rem }
   }

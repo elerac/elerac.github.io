@@ -1,23 +1,27 @@
 ---
 import { legacySeries } from '../../seriesPaths';
 
-// A static refresh alone drops the #work-… fragment on old series links.
+// Preserve work and year fragments on old bookmarks.
 export function getStaticPaths() {
-  return Object.entries(legacySeries).flatMap(([series, ids]) =>
+  const albums = Object.entries(legacySeries).flatMap(([series, ids]) =>
     ['', ...ids.map(id => '/' + id)].map(suffix => ({
       params: { legacy: series + suffix },
-      props: { destination: '/photo/astrophotography' + suffix + '.html' },
+      props: { destination: '/photo/astrophotography' + suffix + '.html', title: 'Astrophotography' },
     }))
   );
+  return [...albums, {
+    params: { legacy: 'archive' },
+    props: { destination: '/photo/photostream.html', title: 'Photostream' },
+  }];
 }
 
-const { destination } = Astro.props;
+const { destination, title } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Astrophotography — Ryota Maeda</title>
+    <title>{title} — Ryota Maeda</title>
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(destination, Astro.site)} />
     <script define:vars={{ destination }}>
@@ -25,5 +29,5 @@ const { destination } = Astro.props;
     </script>
     <noscript><meta http-equiv="refresh" content={'0;url=' + destination} /></noscript>
   </head>
-  <body><a href={destination}>Astrophotography</a></body>
+  <body><a href={destination}>{title}</a></body>
 </html>

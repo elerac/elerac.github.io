@@ -27,8 +27,8 @@ test('portfolio JPEGs in the public repository contain only the creator credit',
   }
 });
 
-test('new series cannot replace archive, index or redirect pages', () => {
-  for (const id of ['archive', 'series', 'night-skies', 'arc-line-disc', '../foo', 'a--b']) {
+test('new series cannot replace photostream, index or redirect pages', () => {
+  for (const id of ['photostream', 'archive', 'series', 'night-skies', 'arc-line-disc', '../foo', 'a--b']) {
     assert.equal(isSeriesId(id), false, id);
   }
   assert.equal(isSeriesId('new-work'), true);
@@ -47,6 +47,7 @@ test('shared series resolve exact original keys in sequence and keep routes uniq
   const resolve = changes => resolveSharedSeries(entries, [{ ...shared, ...changes }]);
   assert.throws(() => resolve({ id: 'north' }), /Duplicate series path/);
   assert.throws(() => resolve({ id: 'archive' }), /reserved series path/);
+  assert.throws(() => resolve({ id: 'photostream' }), /reserved series path/);
   assert.throws(() => resolve({ order: 2 }), /Duplicate series order/);
   assert.throws(() => resolve({ photos: [] }), /Missing photos/);
   assert.throws(() => resolve({ photos: ['north/sky', 'south/sky'] }), /Duplicate photograph path/);
@@ -100,7 +101,7 @@ test('parallel imports preserve all photos, strip EXIF and never overwrite an ex
   assert.equal((await readdir(dir)).length, ids.length + 1);
 });
 
-test('archive rows keep mixed aspect ratios and a short last row at a reasonable height', () => {
+test('photostream rows keep mixed aspect ratios and a short last row at a reasonable height', () => {
   for (const width of [340, 800, 1200, 1480]) {
     for (const count of [11, 1000]) {
       const ratios = Array.from({ length: count }, (_, i) => i % 3 === 0 ? 2 / 3 : 1.5);

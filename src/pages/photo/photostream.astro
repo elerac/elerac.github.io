@@ -8,10 +8,10 @@ works.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || (b.time ?? ''
 const photos = works.map(work => ({ ...work, year: work.date?.slice(0, 4) ?? 'Undated' }));
 const years = [...new Set(photos.map(photo => photo.year))];
 ---
-<Site page="Photography" title="Archive" description="Photographs by Ryota Maeda, newest first.">
+<Site page="Photography" title="Photostream" description="Photographs by Ryota Maeda, newest first.">
   <div class="wrap">
     <div class="gallery-heading">
-      <h1 class="gallery-title">Archive</h1>
+      <h1 class="gallery-title">Photostream</h1>
       {years.length > 1 && (
         <select hidden aria-label="Filter by year" autocomplete="off">
           <option value="">All years</option>

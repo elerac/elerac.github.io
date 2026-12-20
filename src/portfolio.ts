@@ -63,8 +63,8 @@ export async function getPhotoHome() {
     if (new Set(photos).size !== photos.length) throw new Error(`Duplicate preview photograph in ${id}`);
     const picks = photos.map(photo => resolve(`${id}/${photo}`));
     const candidates = new Set([...picks, ...album.works]);
-    const pair = [...candidates].filter(work => !openingImages.has(work.src)).slice(0, 2);
-    return { title: album.title, url: album.url, pair: pair.length ? pair : [album.cover] };
+    const previews = [...candidates].filter(work => !openingImages.has(work.src)).slice(0, 3);
+    return { title: album.title, url: album.url, previews: previews.length ? previews : [album.cover] };
   });
   const cropY: Record<string, number> = portfolio.cropY;
   for (const [key, percent] of Object.entries(cropY)) {

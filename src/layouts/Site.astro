@@ -22,7 +22,7 @@ const heading = photography ? `${title} — Ryota Maeda` : `${title} — Ryota M
 const links = photography
   ? [
       ['Series', '/photo/series.html'],
-      ['Archive', '/photo/archive.html'],
+      ['Photostream', '/photo/photostream.html'],
       ['Research', '/'],
     ]
   : [['Home', '/'], ['Publications', '/publication.html'], ['Archive', '/make.html'], ['Photography', '/photo.html']];
@@ -52,7 +52,7 @@ const links = photography
         </Byline>}
         {links.map(([label, href], i) => (
           <a href={href} aria-current={canonical.pathname === href ? 'page'
-            : label === 'Series' && canonical.pathname.startsWith('/photo/') && canonical.pathname !== '/photo/archive.html' ? 'location' : undefined}>
+            : label === 'Series' && canonical.pathname.startsWith('/photo/') && canonical.pathname !== '/photo/photostream.html' ? 'location' : undefined}>
             {label}{i === links.length - 1 && <Icon name="out" size={15} />}
           </a>
         ))}

@@ -4,7 +4,7 @@ export const legacySeries = {
   'night-skies': ['observer', 'pines', 'power-lines', 'bridge'],
 };
 
-const reserved = new Set(['archive', 'series', ...Object.keys(legacySeries)]);
+const reserved = new Set(['archive', 'photostream', 'series', ...Object.keys(legacySeries)]);
 
 export function isSeriesId(id: string) {
   return typeof id === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && !reserved.has(id);

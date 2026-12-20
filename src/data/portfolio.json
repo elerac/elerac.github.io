@@ -16,12 +16,15 @@
     "astrophotography/observer": 75
   },
   "previews": [
-    { "series": "astrophotography", "photos": ["power-lines", "moon"] },
-    { "series": "landscapes", "photos": ["hills", "maple"] },
-    { "series": "where-light-falls", "photos": ["107a3763", "107a4967"] },
-    { "series": "a-place-in-the-shade", "photos": ["img_0278", "img_0330"] },
-    { "series": "himeji", "photos": ["img_0274", "img_7462"] },
-    { "series": "after-hours", "photos": ["107a6847", "107a2313"] }
+    { "series": "astrophotography", "photos": ["power-lines", "moon", "img_2315"] },
+    { "series": "landscapes", "photos": ["hills", "maple", "img_1796"] },
+    { "series": "where-light-falls", "photos": ["107a3763", "107a4967", "107a3630"] },
+    { "series": "a-place-in-the-shade", "photos": ["img_0278", "img_0330", "img_0258"] },
+    { "series": "in-transit", "photos": ["107a6486", "img_3895", "img_0018"] },
+    { "series": "himeji", "photos": ["img_7462", "img_0274", "img_9026"] },
+    { "series": "behind-glass", "photos": ["img_7775", "107a6350", "img_1157"] },
+    { "series": "at-rest", "photos": ["107a3429", "img_0217", "img_0290"] },
+    { "series": "after-hours", "photos": ["107a6847", "107a2313", "107a6856"] }
   ],
   "sharedSeries": [
     {
