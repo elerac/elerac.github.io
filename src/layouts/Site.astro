@@ -53,7 +53,7 @@ const links = photography
         {links.map(([label, href], i) => (
           <a href={href} aria-current={canonical.pathname === href ? 'page'
             : label === 'Series' && canonical.pathname.startsWith('/photo/') && canonical.pathname !== '/photo/photostream.html' ? 'location' : undefined}>
-            {label}{i === links.length - 1 && <Icon name="out" size={15} />}
+            {label}{photography && i === links.length - 1 && <Icon name="out" size={15} />}
           </a>
         ))}
       </nav>
