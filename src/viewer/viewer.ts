@@ -386,6 +386,16 @@ const reset = gestures(canvas, {
   canMove: step => !!sequence[index + step],
   grip, infoOpen: () => infoOpen, previewInfo, setInfo,
 });
+// Browsers can match :focus-visible on dialog autofocus and focus restoration.
+function hidePhotoFocus() {
+  document.documentElement.classList.add('hide-photo-focus');
+}
+hidePhotoFocus();
+document.addEventListener('pointerdown', hidePhotoFocus, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab') document.documentElement.classList.remove('hide-photo-focus');
+}, true);
+
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-viewer]')) {
   const photo = byPath.get(link.pathname);
   if (!photo) continue;

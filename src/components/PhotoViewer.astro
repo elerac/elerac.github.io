@@ -147,6 +147,8 @@ const start = photos.findIndex(p => p.href === initial?.href);
     color: #ebebed; border-radius: 50%; transition: background .15s, color .15s;
   }
   button:focus-visible { outline-offset: -3px }
+  :global(.hide-photo-focus) .close:focus,
+  :global(.hide-photo-focus a[data-viewer]:focus) { outline: none }
   .info[aria-expanded="true"] { background: #ffffff20; color: white }
   .previous, .next {
     position: absolute; top: calc(50% - 40px); width: var(--rail); height: 80px;
