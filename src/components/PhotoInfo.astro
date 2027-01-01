@@ -94,4 +94,47 @@ const taken = date && new Date(date).toLocaleDateString('en-GB', {
     .sheet { min-height: 12rem; padding-block: 12px }
     .context > span + time span { display: block }
   }
+
+  /* The same capture data also appears in the viewer's narrow side panel. */
+  :global(#photo-info) .sheet {
+    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 26px 0;
+    min-height: 0; font-size: .92rem;
+  }
+  :global(#photo-info) .context {
+    grid-area: 1 / 1; display: flex; flex-direction: column; gap: 4px;
+    text-align: left; margin-bottom: 18px; font-size: .82rem; line-height: 1.5; color: var(--muted);
+  }
+  :global(#photo-info) .context time { order: -1; color: var(--text); font-size: inherit }
+  :global(#photo-info) .context time span { display: inline-block; margin-left: .55em; font-size: inherit }
+  :global(#photo-info) .gear { grid-area: 2 / 1; gap: 12px; align-items: start; padding-bottom: 20px }
+  :global(#photo-info) .gear :global(svg) { display: block; width: 20px }
+  :global(#photo-info) .gear dd + dt + dd { margin-top: 2px; line-height: 1.5 }
+  :global(#photo-info) .settings {
+    grid-area: 3 / 1; grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--line); padding-top: 16px; gap: 10px;
+  }
+  :global(#photo-info) .settings > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  :global(#photo-info) dt { font-size: .8rem }
+  :global(#photo-info) .settings dd { font-size: .92rem; text-align: right }
+  :global(#photo-info) .notes { display: block; padding-top: 18px; border-top: 1px solid var(--line); margin-top: 20px }
+  :global(#photo-info) .notes dd { margin-top: 4px; font-size: .86rem }
+  @media (max-width: 760px), (pointer: coarse) and (max-height: 540px) {
+    :global(#photo-info) .sheet { max-width: 540px; margin-inline: auto; padding: 2px 0 12px }
+    :global(#photo-info) .context { flex-flow: row wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; margin-bottom: 12px }
+    :global(#photo-info) .gear { padding-bottom: 14px }
+    :global(#photo-info) .settings { grid-template-columns: 1.15fr 1fr 1.3fr .6fr; gap: 6px; padding-top: 12px }
+    :global(#photo-info) .settings > div { display: block }
+    :global(#photo-info) dt { font-size: .7rem }
+    :global(#photo-info) .settings dd { font-size: .94rem; text-align: left }
+    :global(#photo-info) .notes { display: flex; margin-top: 12px; padding-top: 8px }
+  }
+  @media (max-width: 359px) {
+    :global(#photo-info) .context { margin-bottom: 7px }
+    :global(#photo-info) .gear { padding-bottom: 8px }
+    :global(#photo-info) .settings { padding-top: 7px }
+    :global(#photo-info) .notes { margin-top: 6px; padding-top: 4px }
+    :global(#photo-info) .notes dd { line-height: 1.4 }
+  }
 </style>

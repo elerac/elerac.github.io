@@ -1,0 +1,471 @@
+import { gestures } from './gestures';
+import { anchored, clamp, pose, spring, thumbnail, type Pose } from './motion';
+import { load, metadata, number, plainClick, retain, saveData, type Photo } from './photos';
+
+const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
+const get = <T extends HTMLElement = HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
+const canvas = get('.canvas');
+const shade = get('.shade');
+const panel = get('#photo-info');
+const details = get('.details');
+const grip = get('.grip');
+const counter = dialog.querySelector<HTMLElement>('.counter');
+const chrome = get('.chrome');
+const previous = get<HTMLButtonElement>('.previous');
+const next = get<HTMLButtonElement>('.next');
+const info = get('.info');
+const series = dialog.querySelector<HTMLAnchorElement>('.series-link');
+const close = get('.close');
+const photos: Photo[] = [...dialog.querySelectorAll<HTMLTemplateElement>('template[data-photo]')]
+  .map(info => ({ ...JSON.parse(info.dataset.photo!), info }));
+const byPath = new Map(photos.map(p => [p.href, p]));
+const gallery = document.querySelector<HTMLElement>('[data-gallery]')?.dataset.gallery;
+const galleryMetadata = gallery ? JSON.parse(gallery) : undefined;
+const thumbnails = new Map<Photo, HTMLAnchorElement>();
+const images = new Map<Photo, HTMLImageElement>();
+let sequence: Photo[];
+let index: number;
+let source: HTMLImageElement;
+let direct = false;
+let closing = false;
+let backing = false;
+let sliding = false;
+let boundsRect: DOMRect;
+let sheet = false;
+let panelSize = 0;
+let infoOpen = false;
+let idleTimer = 0;
+let scrollMode: ScrollRestoration;
+
+function current() { return sequence[index]; }
+function active() { return dialog.open && !closing && !backing; }
+function measure() {
+  boundsRect = canvas.getBoundingClientRect();
+  sheet = getComputedStyle(panel).getPropertyValue('--sheet').trim() === '1';
+  const rect = panel.getBoundingClientRect();
+  panelSize = sheet ? rect.height : rect.width;
+}
+function area(progress = Number(infoOpen)) {
+  const space = panelSize * progress;
+  return {
+    width: boundsRect.width - (sheet ? 0 : space),
+    height: Math.max(1, boundsRect.height - (sheet ? space : 0)),
+  };
+}
+function fit(p = current(), progress = Number(infoOpen)) {
+  const { width, height } = area(progress);
+  return pose(boundsRect.left + width / 2, boundsRect.top + height / 2,
+    Math.min(width, height * p.width / p.height, p.width), 1, progress);
+}
+function origin() {
+  const style = getComputedStyle(source);
+  const [x, y] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
+  return thumbnail(source.getBoundingClientRect(), current().width / current().height,
+    style.objectFit === 'cover', x, y);
+}
+function limit(p: Pose) {
+  const base = fit();
+  const { width, height } = area();
+  const dx = Math.max(0, (p.width - width) / 2);
+  const dy = Math.max(0, (p.width * current().height / current().width - height) / 2);
+  return pose(clamp(p.x, base.x - dx, base.x + dx), clamp(p.y, base.y - dy, base.y + dy), p.width, 1, base.info);
+}
+function paint(photo: Photo, p: Pose) {
+  const image = images.get(photo);
+  if (!image) return;
+  const x = p.x - p.width / 2;
+  const y = p.y - p.width * photo.height / photo.width / 2;
+  image.style.transform = `translate3d(${x}px,${y}px,0) scale(${p.width / parseFloat(image.style.width)})`;
+  if (p.top || p.right || p.bottom || p.left) {
+    image.style.clipPath = `inset(${p.top}% ${p.right}% ${p.bottom}% ${p.left}%)`;
+  } else if (image.style.clipPath) image.style.removeProperty('clip-path');
+}
+let lastOpacity = 1;
+let lastInfo = -1;
+function draw(p: Pose) {
+  const opacity = clamp(p.opacity, 0, 1);
+  // Don't invalidate the whole dialog's inherited styles during a pan.
+  if (lastOpacity !== opacity) {
+    shade.style.opacity = String(opacity);
+    lastOpacity = opacity;
+    chrome.style.opacity = String(clamp((opacity - .6) * 2.5, 0, 1));
+  }
+  // Share one spring with the photograph. Only composite transforms while
+  // the panel moves, without resizing the layout at every pointer event.
+  const progress = clamp(p.info, 0, 1);
+  if (lastInfo !== progress) {
+    lastInfo = progress;
+    const offset = (1 - progress) * panelSize;
+    const shift = -progress * panelSize;
+    panel.style.transform = sheet ? `translateY(${offset}px)` : `translateX(${offset}px)`;
+    next.style.transform = sheet ? '' : `translateX(${shift}px)`;
+  }
+  paint(current(), p);
+  const base = fit();
+  for (const step of [-1, 1]) {
+    const photo = sequence[index + step];
+    const image = images.get(photo);
+    if (!image) continue;
+    const offset = p.x - base.x;
+    const hidden = closing || p.info !== base.info || Math.abs(p.width - base.width) > .1 || p.opacity < .999 || offset * step >= 0;
+    if (image.hidden !== hidden) image.hidden = hidden;
+    if (!hidden) paint(photo, { ...fit(photo), x: p.x + step * (area().width + 16) });
+  }
+}
+const motion = spring(draw);
+
+function mount(photo: Photo, image: HTMLImageElement) {
+  const old = images.get(photo);
+  // Size the composited layer to the selected resource, not the original
+  // 3840px file at device pixel ratio. Keep the exact aspect during swaps.
+  if (old !== image) {
+    const width = parseFloat(image.sizes) || fit(photo).width;
+    image.style.width = width + 'px';
+    image.style.height = (width * photo.height / photo.width) + 'px';
+    image.draggable = false;
+    image.alt = photo.alt;
+    images.set(photo, image);
+    if (old) old.replaceWith(image);
+    else canvas.append(image);
+  }
+  const selected = photo === current();
+  if (image.hidden === selected) image.hidden = !selected;
+  image.toggleAttribute('data-current', selected);
+  image.ariaHidden = selected ? null : 'true';
+}
+function failure(photo: Photo) {
+  if (photo !== current() || !active() || dialog.querySelector('.failure')) return;
+  const message = document.createElement('div');
+  message.className = 'failure';
+  message.setAttribute('role', 'alert');
+  const retry = document.createElement('button');
+  retry.textContent = 'Try again';
+  retry.addEventListener('click', () => {
+    message.remove();
+    sharpen(photo, motion.current.width);
+  });
+  message.append('Higher resolution unavailable. ', retry);
+  dialog.append(message);
+}
+const requests = new Map<Photo, Promise<HTMLImageElement>>();
+function sharpen(photo: Photo, width: number) {
+  const promise = load(photo, width, photo === current() ? 'high' : 'low');
+  if (requests.get(photo) === promise) return;
+  requests.set(photo, promise);
+  promise.then(image => {
+    if (requests.get(photo) !== promise || !images.has(photo)) return;
+    if (photo === current()) dialog.querySelector('.failure')?.remove();
+    const visible = !images.get(photo)!.hidden;
+    mount(photo, image);
+    if (visible) draw(motion.current);
+  }, () => {
+    if (requests.get(photo) === promise) failure(photo);
+  });
+}
+function prepare() {
+  const nearby = sequence.slice(Math.max(0, index - 1), index + 2);
+  retain(nearby);
+  for (const [photo, image] of images) {
+    if (nearby.includes(photo)) continue;
+    image.remove();
+    images.delete(photo);
+    requests.delete(photo);
+  }
+  for (const photo of [current(), ...nearby.filter(p => p !== current())]) {
+    let preview = images.get(photo);
+    if (!preview || (!preview.src && photo === current())) {
+      const thumb = thumbnails.get(photo)?.querySelector('img');
+      preview = new Image();
+      const src = thumb?.currentSrc;
+      if (src) preview.src = src;
+      else if (!saveData || photo === current()) preview.src = photo.srcset.split(' ')[0];
+    }
+    mount(photo, preview);
+    if (!saveData || photo === current()) sharpen(photo, fit(photo).width);
+  }
+}
+
+function hideControls() {
+  clearTimeout(idleTimer);
+  if (active() && !infoOpen) dialog.setAttribute('data-idle', '');
+}
+function showControls(keepVisible = false) {
+  clearTimeout(idleTimer);
+  dialog.removeAttribute('data-idle');
+  if (!keepVisible && active() && !infoOpen) idleTimer = window.setTimeout(hideControls, 2200);
+}
+function toggleControls() {
+  if (dialog.hasAttribute('data-idle')) showControls();
+  else hideControls();
+}
+function fillPanel() {
+  details.replaceChildren(current().info.content.cloneNode(true));
+  details.scrollTop = 0;
+}
+function previewInfo(progress: number) {
+  if (!details.firstChild) fillPanel();
+  return fit(current(), progress);
+}
+function setInfo(enabled: boolean) {
+  if (!active()) return;
+  reset();
+  if (enabled && !details.firstChild) fillPanel();
+  infoOpen = enabled;
+  info.ariaExpanded = String(enabled);
+  if (!enabled && panel.contains(document.activeElement)) info.focus({ preventScroll: true });
+  panel.inert = !enabled;
+  showControls();
+  zoomState(false);
+  sliding = false;
+  const target = fit();
+  motion.frameInfo(target);
+  if (!enabled) sharpen(current(), target.width);
+}
+function revealSource() {
+  const rect = source.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > innerHeight) {
+    window.scrollBy({ top: (rect.top + rect.bottom - innerHeight) / 2, behavior: 'instant' });
+  }
+}
+function select(sync: boolean) {
+  const p = current();
+  source?.style.removeProperty('opacity');
+  const link = thumbnails.get(p)!;
+  if (dialog.dataset.context === 'home') link.dispatchEvent(new Event('photo-select'));
+  source = link.querySelector('img')!;
+  source.loading = 'eager';
+  if (sync) revealSource();
+  source.style.opacity = '0';
+  metadata(p);
+  const focus = document.activeElement;
+  previous.disabled = !sequence[index - 1];
+  next.disabled = !sequence[index + 1];
+  if ((focus === previous && previous.disabled) || (focus === next && next.disabled)) {
+    close.focus({ preventScroll: true });
+  }
+  if (series) {
+    series.href = p.seriesUrl;
+    series.querySelector('span')!.textContent = p.series;
+  }
+  if (counter) counter.textContent = number(index + 1) + ' / ' + number(sequence.length);
+  get('[role="status"]').textContent = `${index + 1} of ${sequence.length}. ${p.alt}`;
+  if (infoOpen) fillPanel();
+  else details.replaceChildren();
+  dialog.querySelector('.failure')?.remove();
+  zoomState(false);
+  prepare();
+}
+function zoomState(enabled: boolean) {
+  if (dialog.hasAttribute('data-zoomed') === enabled) return;
+  dialog.toggleAttribute('data-zoomed', enabled);
+}
+function settle(target: Pose, direct = false) {
+  sliding = false;
+  const zoomed = target.width > fit().width + .01;
+  zoomState(zoomed);
+  if (zoomed) sharpen(current(), target.width);
+  if (direct) motion.set(target);
+  else motion.to(target, undefined, 45);
+}
+function toggle(x: number, y: number) {
+  const base = fit();
+  reset();
+  const enlarged = dialog.hasAttribute('data-zoomed');
+  settle(enlarged ? base : limit(anchored(base, base.width * 2.5, x, y)));
+}
+function slide(step: number, speedX = 0) {
+  if (!active() || !sequence[index + step]) return;
+  reset();
+  const dx = motion.current.x - fit().x;
+  const offset = (sliding && dx * step > 0) || dialog.hasAttribute('data-zoomed') ? 0 : dx;
+  index += step;
+  history.replaceState(history.state, '', current().href);
+  select(true);
+  const base = fit();
+  sliding = true;
+  motion.set({ ...base, x: base.x + step * (area().width + 16) + offset }, speedX);
+  motion.to(base, () => { sliding = false; }, 36);
+}
+
+function open(photo: Photo, entry: 'push' | 'forward' | 'direct' = 'push') {
+  const wasOpen = dialog.open;
+  const reverse = wasOpen && current() === photo;
+  reset();
+  sequence = photos.filter(p => thumbnails.get(p)?.hidden === false);
+  index = sequence.indexOf(photo);
+  if (index < 0) { location.assign(photo.href); return; }
+  if (!wasOpen) {
+    scrollMode = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+  }
+  direct = entry === 'direct';
+  if (entry === 'push') history.pushState({ viewer: true }, '', photo.href);
+  backing = closing = sliding = false;
+  infoOpen = false;
+  info.ariaExpanded = 'false';
+  panel.inert = true;
+  if (!wasOpen) dialog.showModal();
+  measure();
+  lastInfo = -1;
+  showControls();
+  if (direct) {
+    // Reuse the server-rendered image without flashing the gallery or replaying the opening animation.
+    const initial = canvas.querySelector<HTMLImageElement>('.initial')!;
+    initial.classList.remove('initial');
+    mount(photo, initial);
+  }
+  select(entry !== 'push');
+  if (direct) {
+    motion.set(fit());
+    return;
+  }
+  if (!reverse) motion.set(origin());
+  motion.to(fit());
+}
+function dismiss() {
+  if (!active()) return;
+  if (direct) {
+    // No in-site history entry to pop. Browser Back remains native for external referrals.
+    history.replaceState(null, '', current().seriesUrl);
+    leave();
+    return;
+  }
+  backing = true;
+  startReturn();
+  history.back();
+}
+function startReturn() {
+  reset();
+  closing = true;
+  clearTimeout(idleTimer);
+  motion.land(origin(), finish);
+}
+function finish() {
+  // Reduced motion can land synchronously, before Back updates the URL.
+  if (backing) return;
+  source.style.removeProperty('opacity');
+  dialog.close();
+  dialog.querySelector('.failure')?.remove();
+  details.replaceChildren();
+  canvas.replaceChildren();
+  images.clear();
+  requests.clear();
+  retain([]);
+  history.scrollRestoration = scrollMode;
+  thumbnails.get(current())!.focus({ preventScroll: true });
+  closing = false;
+}
+function leave() {
+  backing = false;
+  metadata(galleryMetadata);
+  // Browser Back starts the return here. A gesture already started it.
+  if (!closing) startReturn();
+  else if (!motion.destination) finish();
+}
+
+const reset = gestures(canvas, {
+  motion, fit, origin, active, limit, settle, toggle, toggleControls, dismiss, slide,
+  canMove: step => !!sequence[index + step],
+  grip, infoOpen: () => infoOpen, previewInfo, setInfo,
+});
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-viewer]')) {
+  const photo = byPath.get(link.pathname);
+  if (!photo) continue;
+  thumbnails.set(photo, link);
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.addEventListener('click', event => {
+    if (!plainClick(event)) return;
+    event.preventDefault();
+    open(photo);
+  });
+}
+close.addEventListener('click', dismiss);
+// A series title points back to the grid already underneath this viewer.
+if (dialog.dataset.context === 'series') series?.addEventListener('click', event => {
+  if (!plainClick(event)) return;
+  event.preventDefault();
+  dismiss();
+});
+function escape() {
+  if (infoOpen) setInfo(false);
+  else dismiss();
+}
+dialog.addEventListener('cancel', e => {
+  e.preventDefault();
+  escape();
+});
+dialog.addEventListener('pointermove', event => {
+  if (event.pointerType === 'mouse' && !event.buttons) showControls();
+}, { passive: true });
+dialog.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' || chrome.contains(event.target as Node)) showControls();
+}, { passive: true });
+dialog.addEventListener('focusin', event => {
+  showControls(event.target instanceof Element && event.target.matches(':focus-visible'));
+});
+previous.addEventListener('click', () => slide(-1));
+next.addEventListener('click', () => slide(1));
+info.addEventListener('click', () => setInfo(!infoOpen));
+dialog.addEventListener('keydown', e => {
+  // A second native dialog cancel can be non-cancelable after dismissing the info panel.
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (!e.repeat && active()) escape();
+    return;
+  }
+  showControls(e.key === 'Tab');
+  if (!active() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['+', '=', '-', '0'].includes(e.key)) {
+    e.preventDefault();
+    reset();
+    const base = fit();
+    const from = motion.destination ?? motion.current;
+    const factor = e.key === '-' ? 1 / 1.5 : 1.5;
+    const width = clamp(from.width * factor, base.width, base.width * 6);
+    settle(e.key === '0' ? base : limit(anchored(from, width, base.x, base.y)));
+  } else if (e.key.toLowerCase() === 'i' && !e.repeat) {
+    e.preventDefault();
+    setInfo(!infoOpen);
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    slide(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+
+// A permalink starts with a non-modal, usable HTML view. Upgrade it in place.
+if (dialog.open) {
+  dialog.removeAttribute('open');
+  dialog.querySelector('.fallback')?.remove();
+  if (history.state?.viewer) history.replaceState(null, '');
+  open(byPath.get(location.pathname)!, 'direct');
+}
+window.addEventListener('popstate', e => {
+  const p = byPath.get(location.pathname);
+  if (e.state?.viewer && p) open(p, 'forward');
+  else if (dialog.open && (backing || !closing)) leave();
+});
+const resize = new ResizeObserver(() => {
+  if (!dialog.open) return;
+  const before = boundsRect;
+  const size = panelSize;
+  const wasSheet = sheet;
+  const scale = motion.current.width / fit().width;
+  measure();
+  if (boundsRect.width === before.width && boundsRect.height === before.height &&
+      boundsRect.top === before.top && size === panelSize && sheet === wasSheet) return;
+  lastInfo = -1;
+  if (sheet && (document.activeElement === previous || document.activeElement === next)) {
+    close.focus({ preventScroll: true });
+  }
+  revealSource();
+  if (closing) motion.land(origin(), finish);
+  else if (active()) {
+    reset();
+    const base = fit();
+    const zoomed = dialog.hasAttribute('data-zoomed');
+    settle(zoomed ? { ...base, width: base.width * scale } : base);
+    if (!zoomed) sharpen(current(), base.width);
+  }
+});
+resize.observe(canvas);
+resize.observe(panel);

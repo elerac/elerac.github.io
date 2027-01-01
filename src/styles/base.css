@@ -119,11 +119,10 @@ footer { min-height: 82px; margin-top: 84px; border-top: 1px solid var(--line); 
   font: 380 clamp(1.1875rem, 1.45vw, 1.375rem)/1.22 var(--serif); letter-spacing: -.015em;
 }
 .photography .albums a:hover { text-decoration: none }
-.photography .album-title svg { flex-shrink: 0; color: var(--muted); opacity: 0 }
-.photography a:focus-visible .album-title svg { opacity: 1 }
+.photography .album-title svg { flex-shrink: 0; color: var(--muted) }
 @media (hover: hover) {
   .photography a:hover .album-title { text-decoration: underline; text-decoration-thickness: 1px }
-  .photography a:hover .album-title svg { opacity: 1 }
+  .photography a:hover .album-title svg { color: white }
 }
 .photography .gallery-heading {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

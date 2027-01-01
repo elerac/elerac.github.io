@@ -4,6 +4,7 @@ import SeriesCover from '../components/SeriesCover.astro';
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import PhotoReel from '../components/PhotoReel.astro';
+import PhotoViewer from '../components/PhotoViewer.astro';
 import { getPhotoHome } from '../portfolio';
 
 const { opening, cropY, albums, hasMore } = await getPhotoHome();
@@ -40,6 +41,7 @@ const cover = await getImage({ src: opening[0].src, width: Math.min(opening[0].s
       <p>I started photographing the night sky with my high school astronomy club. My interest in lenses and telescopes eventually led me to study computational photography.</p>
     </section>
   </div>
+  <PhotoViewer photos={opening} context="home" />
 </Site>
 <style>
   .series { margin-top: clamp(40px, 4.4vw, 68px) }

@@ -19,7 +19,11 @@ export async function getSeries() {
   series.sort((a, b) => a.data.order - b.data.order);
   return series.map(({ id, data, shared }) => {
     const url = `/photo/${id}.html`;
-    const works = data.photos.map(photo => ({
+    const number = (value: number) => String(value).padStart(2, '0');
+    const works = data.photos.map((photo, i) => ({
+      title: (photo.location ?? photo.subject)
+        ? `${photo.location ?? photo.subject} · ${data.title}`
+        : `${data.title} · ${number(i + 1)} / ${number(data.photos.length)}`,
       ...photo,
       label: photo.location ?? photo.subject,
       key: `${id}/${photo.id}`,

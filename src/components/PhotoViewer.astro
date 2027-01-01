@@ -1,168 +1,192 @@
 ---
+import { getImage, Image } from 'astro:assets';
+import { photograph, type Work } from '../portfolio';
 import Icon from './Icon.astro';
+import PhotoInfo from './PhotoInfo.astro';
+
+interface Props {
+  photos: Work[];
+  context: 'home' | 'series' | 'stream';
+  initial?: Work;
+}
+const { photos, context, initial } = Astro.props;
+const start = photos.findIndex(p => p.href === initial?.href);
 ---
-<dialog aria-label="Enlarged photograph">
-  <div class="viewport" tabindex="0" role="group" aria-label="Photograph"></div>
-  <p role="status"></p>
-  <form method="dialog">
-    <button type="button" class="zoom">Zoom in</button>
-    <button>Close <Icon name="close" size={17}/></button>
-  </form>
+<dialog class="viewer" data-context={context} open={!!initial} aria-label="Photo viewer"
+  aria-description="Use the arrow keys to change photos, I for information, plus and minus to zoom, and 0 to fit the photo.">
+  <div class="shade"></div>
+  <div class="canvas">
+    {initial && <Image class="initial" src={initial.src} alt={initial.alt} {...photograph(initial.src)}
+      sizes={`min(100vw, ${100 * initial.src.width / initial.src.height}dvh)`} priority />}
+  </div>
+  {initial && (
+    <nav class="fallback" aria-label="Photo navigation">
+      <a href={initial.seriesUrl + '#work-' + initial.id}><Icon name="grid" size={16}/>{initial.series}</a>
+      {photos[start - 1] && <a href={photos[start - 1].href} aria-label="Previous photograph"><Icon name="back"/></a>}
+      {photos[start + 1] && <a href={photos[start + 1].href} aria-label="Next photograph"><Icon name="arrow"/></a>}
+      <details>
+        <summary>Info</summary>
+        <PhotoInfo work={initial}/>
+      </details>
+    </nav>
+  )}
+  <div class="chrome">
+    <div class="controls">
+      <div class="toolbar">
+        {context !== 'stream' && <a class="series-link"><Icon name="grid" size={16}/><span></span></a>}
+        {context === 'series' && <span class="counter" aria-hidden="true"></span>}
+        <button class="info" aria-label="Photo info" title="Photo info (I)" aria-keyshortcuts="I" aria-expanded="false" aria-controls="photo-info"><Icon name="info" size={21}/></button>
+        <button class="close" autofocus aria-label="Close" title="Close (Esc)"><Icon name="close" size={22}/></button>
+      </div>
+      <button class="previous" aria-label="Previous photograph" aria-keyshortcuts="ArrowLeft"><Icon name="chevron" size={32}/></button>
+      <button class="next" aria-label="Next photograph" aria-keyshortcuts="ArrowRight"><Icon name="chevron" size={32}/></button>
+    </div>
+  </div>
+  <div id="photo-info" inert>
+    <button class="grip" aria-label="Hide photo info"></button>
+    <div class="details" tabindex="0" role="region" aria-label="Photograph details"></div>
+  </div>
+  <span class="sr-only" role="status"></span>
+  {photos.map(async work => {
+    const { src, href, title, alt, series, seriesUrl, id } = work;
+    const { width, height } = src;
+    const display = photograph(src);
+    const image = await getImage({ src, ...display, format: 'webp' });
+    const full = await getImage({ src, width: Math.min(width, 3840), format: 'webp', quality: display.quality });
+    const cover = await getImage({ src, width: Math.min(width, 1200), format: 'jpg' });
+    const photo = {
+      href, title, alt, series, seriesUrl: seriesUrl + '#work-' + id,
+      width, height, full: full.src, cover: cover.src, display: image.src,
+      srcset: image.srcSet.attribute,
+    };
+    return <template data-photo={JSON.stringify(photo)}>
+      <PhotoInfo work={work}/>
+      {context === 'stream' && (
+        <a class="album-link" href={photo.seriesUrl}><Icon name="grid" size={15}/>{series}<Icon name="arrow" size={15}/></a>
+      )}
+    </template>;
+  })}
 </dialog>
 <script>
-  const stage = document.querySelector<HTMLElement>('.light-table')!;
-  const expand = document.querySelector<HTMLButtonElement>('.expand')!;
-  const dialog = document.querySelector('dialog')!;
-  const viewport = dialog.querySelector<HTMLElement>('.viewport')!;
-  const zoom = dialog.querySelector<HTMLButtonElement>('.zoom')!;
-  const status = dialog.querySelector('p')!;
-  let image: HTMLImageElement;
-  let original: HTMLImageElement;
-  let print: HTMLAnchorElement;
-  let requestedWidth = 0;
-  let upgrade: HTMLImageElement | undefined;
-  let width: number;
-  let ratio: number;
-  let zoomed = false;
-  let focusX = .5;
-  let focusY = .5;
-
-  function fittedWidth(element: HTMLElement) {
-    return Math.min(width, element.clientWidth, element.clientHeight * ratio);
-  }
-
-  // Keep the decoded preview in place while the browser selects a sharper version.
-  async function sharpen(size: number) {
-    if (size <= requestedWidth || !original.srcset) return;
-    requestedWidth = size;
-    const next = new Image();
-    upgrade = next;
-    next.sizes = Math.ceil(size) + 'px';
-    // On a large display the full image can already fit in the open dialog.
-    next.srcset = (zoomed || size >= width) && width > Number(original.getAttribute('width'))
-      ? original.srcset + ', ' + print.href + ' ' + width + 'w'
-      : original.srcset;
-    const timer = window.setTimeout(() => {
-      if (upgrade === next) status.textContent = 'Loading more detail…';
-    }, 350);
-    try {
-      await next.decode();
-      if (upgrade !== next) return;
-      image.src = next.currentSrc;
-      status.textContent = '';
-    } catch {
-      if (upgrade !== next) return;
-      requestedWidth = 0;
-      status.textContent = 'Higher resolution unavailable.';
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function render() {
-    if (!dialog.open) return;
-    const fit = fittedWidth(viewport);
-    zoom.hidden = fit >= width;
-    zoom.textContent = zoomed ? 'Fit to screen' : 'Zoom in';
-    const size = Math.min(width, fit * (zoomed ? 2 : 1));
-    image.style.width = size + 'px';
-    sharpen(size);
-    viewport.scrollLeft = size * focusX - viewport.clientWidth / 2;
-    viewport.scrollTop = size / ratio * focusY - viewport.clientHeight / 2;
-  }
-
-  function openViewer(event: MouseEvent) {
-    if (dialog.open || stage.closest('[aria-busy="true"]')) return;
-    print = stage.querySelector<HTMLAnchorElement>('.print')!;
-    original = print.querySelector('img')!;
-    width = Number(print.dataset.fullWidth);
-    ratio = Number(original.getAttribute('width')) / Number(original.getAttribute('height'));
-    // Zoom around the tapped detail, accounting for any letterboxing.
-    const rect = original.getBoundingClientRect();
-    const displayed = fittedWidth(original);
-    const fromImage = event.currentTarget === stage && event.detail > 0;
-    focusX = fromImage ? .5 + (event.clientX - rect.left - rect.width / 2) / displayed : .5;
-    focusY = fromImage ? .5 + (event.clientY - rect.top - rect.height / 2) * ratio / displayed : .5;
-    image = new Image();
-    image.draggable = false;
-    image.alt = original.alt;
-    image.src = original.currentSrc || original.src;
-    image.style.aspectRatio = String(ratio);
-    viewport.replaceChildren(image);
-    requestedWidth = 0;
-    status.textContent = '';
-    dialog.showModal();
-    // Give Back one step for the overlay without changing the shared URL.
-    if (!history.state?.photoZoom) history.pushState({ photoZoom: true }, '');
-    // A landscape photograph often already fills the width of a phone.
-    zoomed = fittedWidth(viewport) < width && fittedWidth(viewport) <= displayed * 1.05;
-    render();
-  }
-
-  // Only user dismissals consume history. The asynchronous close event can
-  // arrive after Forward has already opened the dialog again.
-  let dismissing = false;
-  function dismiss(event: Event) {
-    event.preventDefault();
-    if (dismissing || !dialog.open) return;
-    dismissing = true;
-    if (history.state?.photoZoom) history.back();
-    else dialog.close();
-  }
-  expand.hidden = false;
-  dialog.addEventListener('cancel', dismiss);
-  dialog.addEventListener('submit', dismiss);
-  dialog.addEventListener('close', () => {
-    dismissing = false;
-    if (!dialog.open) upgrade = undefined;
-  });
-  expand.addEventListener('click', openViewer);
-  if (history.state?.photoZoom) expand.click();
-  stage.addEventListener('click', event => {
-    if (!(event.target instanceof Element && event.target.closest('.print'))) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    openViewer(event);
-  });
-  zoom.addEventListener('click', () => {
-    zoomed = !zoomed;
-    render();
-    viewport.focus({ preventScroll: true });
-  });
-  // Touch and trackpads scroll natively. A mouse can also drag the enlarged photo.
-  let drag: { x: number; y: number; left: number; top: number } | undefined;
-  let moved = false;
-  viewport.addEventListener('pointerdown', event => {
-    moved = false;
-    if (!zoomed || event.pointerType !== 'mouse' || event.button !== 0) return;
-    viewport.setPointerCapture(event.pointerId);
-    drag = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
-  });
-  viewport.addEventListener('pointermove', event => {
-    if (!drag) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 4) moved = true;
-    viewport.scrollTo(drag.left - dx, drag.top - dy);
-  });
-  viewport.addEventListener('lostpointercapture', () => { drag = undefined; });
-  viewport.addEventListener('click', event => { if (!moved) dismiss(event); });
-  new ResizeObserver(render).observe(viewport);
+  import '../viewer/viewer';
 </script>
 <style>
-  :global(html:has(dialog[open])) { overflow: hidden }
+  :global(html:has(.viewer[open])) { overflow: hidden; overscroll-behavior: none }
   dialog {
-    max-width: none; max-height: none; width: 100%; height: 100%;
-    margin: 0; padding: 0; background: #060606; border: none;
+    position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+    width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+    overflow: hidden; background: transparent; color: white; overscroll-behavior: contain;
+    --bar: clamp(52px, 7svh, 68px);
+    --top: calc(var(--bar) + env(safe-area-inset-top));
+    --rail: clamp(48px, 4.6vw, 76px);
+    --side: 16px;
   }
-  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto }
-  .viewport { display: flex; overflow: auto; overscroll-behavior: contain; cursor: zoom-out }
-  .viewport:focus-visible { outline-offset: -2px }
-  .viewport :global(img) { flex: none; max-width: none; margin: auto }
-  p { position: absolute; bottom: 56px; justify-self: center; font-size: .85rem; background: #060606dc; color: white; pointer-events: none }
-  p:not(:empty) { padding: 6px 12px }
-  form, button { display: flex; align-items: center; justify-content: center }
-  form { gap: 20px; padding-bottom: env(safe-area-inset-bottom) }
-  button { gap: 8px; font-size: .87rem; color: var(--text); padding: 14px 12px }
-  button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em }
+  dialog::backdrop { background: transparent }
+  dialog[open]:not(:modal) { z-index: 5 }
+  dialog:not(:modal) .chrome { display: none }
+  .canvas img.initial { width: 100%; height: 100%; object-fit: contain; cursor: default }
+  .fallback {
+    position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+    background: linear-gradient(#0009, transparent); text-shadow: 0 1px 4px black;
+  }
+  .fallback a { gap: 8px; min-height: 44px }
+  .fallback a:first-child { margin-right: auto }
+  .fallback summary { cursor: pointer }
+  .fallback details[open] { position: fixed; bottom: 0; inset-inline: 0; padding: 16px; background: var(--paper); container-type: inline-size }
+  .album-link { gap: 10px; min-height: 44px; padding-block: 10px; border-top: 1px solid var(--line); font-size: .86rem }
+  .album-link :global(svg) { flex-shrink: 0; color: var(--muted) }
+  .album-link :global(svg:last-child) { margin-left: auto }
+  .canvas, .shade, .chrome, .controls { position: absolute; inset: 0 }
+  .shade { background: #070809 }
+  .canvas { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none }
+  .canvas :global(img) {
+    position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0;
+    will-change: transform; cursor: zoom-in; -webkit-touch-callout: none;
+  }
+  [data-zoomed] .canvas :global(img) { cursor: grab }
+  [data-zoomed] .canvas:active :global(img) { cursor: grabbing }
+  .chrome { pointer-events: none; z-index: 1 }
+  .controls { transition: opacity .18s ease }
+  dialog[data-idle] .controls { opacity: 0 }
+  dialog[data-idle] .controls :is(a, button) { pointer-events: none }
+  dialog[data-idle] .canvas, dialog[data-idle] .canvas :global(img) { cursor: none }
+  .toolbar, a, button { display: flex; align-items: center }
+  .toolbar {
+    justify-content: flex-end;
+    height: calc(var(--top) + 32px); padding: env(safe-area-inset-top) var(--side) 32px max(24px, env(safe-area-inset-left));
+    background: linear-gradient(#0009, transparent);
+    text-shadow: 0 1px 4px #000a;
+  }
+  .toolbar :global(svg) { filter: drop-shadow(0 1px 3px #0009) }
+  .series-link {
+    min-width: 0; gap: 10px; height: var(--bar); font: 400 1.25rem/1.25 var(--serif);
+    margin-right: auto; pointer-events: auto;
+  }
+  .series-link span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-top: 4px }
+  .series-link :global(svg) { flex-shrink: 0 }
+  .counter {
+    margin-inline: 14px 20px; flex: none;
+    font: .78rem var(--mono); color: #eee; white-space: nowrap;
+  }
+  button {
+    height: 44px; width: 44px; flex: none; justify-content: center; pointer-events: auto;
+    color: #ebebed; border-radius: 50%; transition: background .15s, color .15s;
+  }
+  button:focus-visible { outline-offset: -3px }
+  .info[aria-expanded="true"] { background: #ffffff20; color: white }
+  .previous, .next {
+    position: absolute; top: calc(50% - 40px); width: var(--rail); height: 80px;
+    color: white; filter: drop-shadow(0 1px 4px #000);
+  }
+  .previous { left: 0 }
+  .previous :global(svg) { transform: rotate(180deg) }
+  .next { right: 0 }
+  .previous :global(svg), .next :global(svg) { stroke-width: 1.25 }
+  button:disabled { visibility: hidden; pointer-events: none }
+  @media (hover: hover) and (pointer: fine) {
+    button:enabled:hover { color: white; background: #ffffff12 }
+    .previous:enabled:hover, .next:enabled:hover { background: transparent }
+  }
+  #photo-info {
+    --sheet: 0;
+    position: absolute; top: 0; bottom: 0; right: 0; width: clamp(260px, 21vw, 280px);
+    padding-top: var(--top);
+    background: #101113; border-left: 1px solid #ffffff15; transform: translateX(100%);
+    display: flex; flex-direction: column; will-change: transform;
+  }
+  .details {
+    padding: 0 20px env(safe-area-inset-bottom); overflow: auto; overscroll-behavior: contain;
+    container-type: inline-size; flex: 1;
+  }
+  .details:focus-visible { outline-offset: -3px }
+  .grip { display: none }
+  @media (max-width: 760px), (pointer: coarse) and (max-height: 540px) {
+    dialog { --rail: 0px; --bar: 48px; --side: max(6px, env(safe-area-inset-right)) }
+    .toolbar { padding-left: max(16px, env(safe-area-inset-left)) }
+    .series-link { font-size: 1.125rem }
+    .counter { margin-inline: 10px 6px; font-size: .72rem }
+    /* Accessible to keyboards and assistive technology without covering the photo. */
+    .previous, .next { width: 44px }
+    .previous:not(:focus-visible), .next:not(:focus-visible) { clip-path: inset(50%); pointer-events: none }
+    #photo-info {
+      --sheet: 1; top: auto; width: 100%; height: min(43dvh, 250px + env(safe-area-inset-bottom)); padding-top: 0;
+      transform: translateY(100%); border-left: 0; border-top: 1px solid #ffffff1a;
+    }
+    .grip {
+      display: flex; align-self: center; width: 100%; height: 26px; border-radius: 0;
+      touch-action: none; cursor: grab;
+    }
+    .grip::after { content: ''; width: 34px; height: 4px; border-radius: 4px; background: #696a6c }
+    .details {
+      padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .controls, button { transition: none }
+  }
+  :global(.viewer .failure) {
+    position: absolute; left: 50%; transform: translateX(-50%); top: var(--top); width: max-content; max-width: 90%;
+    padding: 10px 16px; background: #080808e6; font-size: .85rem;
+  }
+  :global(.viewer .failure button) { display: inline; width: auto; height: auto; text-decoration: underline }
 </style>

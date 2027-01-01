@@ -1,5 +1,6 @@
 ---
 import PhotoThumbnail from '../../components/PhotoThumbnail.astro';
+import PhotoViewer from '../../components/PhotoViewer.astro';
 import Site from '../../layouts/Site.astro';
 import { getSeries } from '../../portfolio';
 
@@ -21,13 +22,14 @@ const years = [...new Set(photos.map(photo => photo.year))];
     </div>
     <div class="prints" data-count={photos.length}>
       {photos.map(({ href, src, alt, year }) => (
-        <a href={href} data-year={'year-' + year} style={`--ratio: ${src.width / src.height}`}>
+        <a href={href} data-viewer data-year={'year-' + year} style={`--ratio: ${src.width / src.height}`}>
           <PhotoThumbnail src={src} alt={alt}
             sizes="auto, (max-width: 719px) 50vw, min(30vw, 500px)"/>
         </a>
       ))}
     </div>
   </div>
+  <PhotoViewer photos={photos} context="stream" />
 </Site>
 <script>
   import { photoRows } from '../../photoRows';
@@ -56,9 +58,15 @@ const years = [...new Set(photos.map(photo => photo.year))];
   }
 
   if (filter) {
+    const path = location.pathname;
+    let appliedYear: string | undefined;
     const applyYear = () => {
+      if (location.pathname !== path) return;
       // Existing links to #year-2018 now show just the pictures from that year.
-      filter.value = location.hash.slice(1);
+      const year = location.hash.slice(1);
+      if (appliedYear === year) return;
+      appliedYear = year;
+      filter.value = year;
       if (filter.selectedIndex < 0) filter.value = '';
       visible = photos.filter(({ element }) => {
         element.hidden = !!filter.value && element.dataset.year !== filter.value;
@@ -78,7 +86,9 @@ const years = [...new Set(photos.map(photo => photo.year))];
     applyYear();
     filter.hidden = false;
   }
-  new ResizeObserver(layout).observe(stream);
+  // Changing row heights inside the stream's own resize callback can trigger
+  // a ResizeObserver loop in WebKit. Only width and breakpoint changes matter.
+  new ResizeObserver(() => requestAnimationFrame(layout)).observe(stream);
 </script>
 <style>
   select { padding: 10px 4px; border: 0; background: var(--paper); color: var(--text); font: inherit; font-size: .9rem; cursor: pointer }

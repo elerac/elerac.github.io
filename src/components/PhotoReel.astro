@@ -51,17 +51,13 @@ const number = (n: number) => String(n).padStart(2, '0');
     <div class="track">
       {photos.map(({ src, href, alt, key }, i) => (
         <div class="frame" data-current={i === 0 || undefined}>
-          <a href={href} draggable="false" class:list={{ wide: cropY[key] != null && src.width > src.height }}
+          <a href={href} data-viewer draggable="false" class:list={{ wide: cropY[key] != null && src.width > src.height }}
             style={cropY[key] != null ? { '--focus-y': cropY[key] + '%' } : undefined}>
             <Image src={src} alt={alt} draggable="false" {...photograph(src)}
               sizes={(i === 0 ? '' : 'auto, ') + (src.width < src.height ? 'min(41vw, 66vh)' : coverSizes)}
               loading={i === 0 ? 'eager' : 'lazy'}
               fetchpriority={i === 0 ? 'high' : 'low'}/>
           </a>
-          <div class="load-error" hidden>
-            <p>Could not load photograph.</p>
-            <button type="button">Try again</button>
-          </div>
         </div>
       ))}
     </div>
@@ -119,12 +115,27 @@ const number = (n: number) => String(n).padStart(2, '0');
     frames.forEach((frame, i) => {
       const link = links[i];
       const image = link.querySelector('img')!;
-      const error = frame.querySelector<HTMLElement>('.load-error')!;
-      const retry = error.querySelector('button')!;
+      link.addEventListener('photo-select', () => {
+        play(false);
+        reel.scrollTo(i, true);
+      });
       function failed() {
+        if (link.hidden) return;
+        const error = document.createElement('div');
+        error.className = 'load-error';
+        const retry = document.createElement('button');
+        retry.textContent = 'Try again';
+        error.append('Could not load photograph. ', retry);
+        frame.append(error);
+        retry.addEventListener('click', () => {
+          error.remove();
+          link.hidden = false;
+          link.focus({ preventScroll: true });
+          status.textContent = '';
+          image.src = image.src;
+        });
         const focused = document.activeElement === link;
         link.hidden = true;
-        error.hidden = false;
         if (reel.selectedScrollSnap() === i) {
           play(false);
           status.textContent = 'Could not load photograph.';
@@ -134,13 +145,6 @@ const number = (n: number) => String(n).padStart(2, '0');
       image.addEventListener('error', failed);
       // The initial image can fail before this script runs.
       if (image.complete && !image.naturalWidth) failed();
-      retry.addEventListener('click', () => {
-        error.hidden = true;
-        link.hidden = false;
-        link.focus({ preventScroll: true });
-        status.textContent = '';
-        image.src = image.src;
-      });
     });
 
     // Embla disables looping if the strip is too short to fill the viewport.
@@ -201,8 +205,8 @@ const number = (n: number) => String(n).padStart(2, '0');
     height: clamp(56.25cqw, var(--cover-height), 66.667cqw);
   }
   .frame { display: grid; place-items: center; flex: 0 0 100%; height: 100%; margin-right: 18px }
-  .load-error { text-align: center; color: var(--muted); font-size: .9rem }
-  .load-error button { padding: 14px; color: var(--text); text-decoration: underline }
+  :global(.load-error) { text-align: center; color: var(--muted); font-size: .9rem }
+  :global(.load-error button) { padding: 14px; color: var(--text); text-decoration: underline }
   .frame a {
     display: block; height: 100%; max-width: 100%; min-width: 0; min-height: 0;
     user-select: none; touch-action: pan-y pinch-zoom;

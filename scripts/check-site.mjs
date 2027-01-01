@@ -29,6 +29,9 @@ for (const file of files) {
   anchors.set(file, ids);
   let canonical;
   let noindex = false;
+  const viewerLinks = [];
+  const viewerPhotos = [];
+  let direct = false;
   const check = value => {
     if (!value) return;
     const url = new URL(value, page);
@@ -45,13 +48,27 @@ for (const file of files) {
     if (tagName !== 'a' || !/^(?:https?:)?\/\//i.test(a.href)) check(a.href);
     check(a.src);
     check(a.poster);
-    if (a.srcset && !a.srcset.includes('data:')) {
-      for (const image of a.srcset.split(',')) check(image.trim().split(/\s+/)[0]);
+    if (tagName === 'dialog' && a['data-context'] === 'series' && 'open' in a) direct = true;
+    if (tagName === 'a' && 'data-viewer' in a) viewerLinks.push(a.href);
+    const photo = a['data-photo'] && JSON.parse(a['data-photo']);
+    if (photo) {
+      viewerPhotos.push(photo.href);
+      for (const key of ['href', 'seriesUrl', 'display', 'full', 'cover']) check(photo[key]);
+    }
+    for (const set of [a.srcset, photo?.srcset]) {
+      if (!set || set.includes('data:')) continue;
+      for (const image of set.split(',')) check(image.trim().split(/\s+/)[0]);
     }
     if (a.property === 'og:image' || a.property === 'og:url') check(a.content);
     if (a.name === 'robots' && /\bnoindex\b/i.test(a.content)) noindex = true;
     if (a.rel === 'canonical') canonical = a.href;
   }
+  // The viewer steps in template order and returns to the matching link in the source gallery.
+  if (viewerLinks.length !== viewerPhotos.length || new Set(viewerLinks).size !== viewerLinks.length ||
+      viewerLinks.some((url, i) => url !== viewerPhotos[i])) {
+    errors.push(file + ' viewer photos must match the gallery links in order');
+  }
+  if (direct && !viewerPhotos.includes(page.pathname)) errors.push(file + ' missing initial viewer photo');
   if (!noindex) {
     if (canonical !== page.href) errors.push(file + ' expected canonical ' + page.href);
     pages.push(page.href);
