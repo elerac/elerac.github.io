@@ -344,7 +344,8 @@ function dismiss() {
   if (!active()) return;
   if (direct) {
     // No in-site history entry to pop. Browser Back remains native for external referrals.
-    history.replaceState(null, '', current().seriesUrl);
+    const target = dialog.dataset.context === 'stream' ? '/photo/photostream.html' : current().seriesUrl;
+    history.replaceState(null, '', target);
     leave();
     return;
   }

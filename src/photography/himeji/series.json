@@ -4,6 +4,9 @@
   "order": 2,
   "statement": "The castle comes into view at the end of a rainy street, through cherry branches and above the roofs of Himeji at dusk.",
   "cover": "img_7462",
+  "edition": {
+    "sequence": ["img_0274", "img_9026", "img_3040", "img_7462", "img_7734-hdr", "img_7756"]
+  },
   "photos": [
     {
       "id": "img_0274",

@@ -2,8 +2,11 @@
   "title": "Astrophotography",
   "japanese": "天体写真",
   "order": 7,
-  "statement": "From star trails over Himeji Castle to a lunar eclipse photographed through a telescope.",
+  "statement": "From a photographer at a tripod to an eclipsed moon through the telescope, and back to the ridge at dawn.",
   "cover": "power-lines",
+  "edition": {
+    "sequence": ["observer", "img_2315", "trails", "bridge", "power-lines", "pines", "streak", "moon", "before-sunrise/img_7611", "before-sunrise/img_7621", "before-sunrise/img_7643"]
+  },
   "photos": [
     {
       "id": "trails",

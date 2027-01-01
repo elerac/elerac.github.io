@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import { photograph } from '../photoImages';
+import type { Album, Work } from '../portfolio';
+import Icon from './Icon.astro';
+
+interface Props { album: Album; initial?: Work }
+const { album, initial } = Astro.props;
+const { title, period, works, nextSeries, edition } = album;
+const first = works[0].src;
+---
+<article class="edition" style={{ '--ratio': first.width / first.height }}>
+  <header>
+    <h1 class="gallery-title">{title}</h1>
+    {(edition?.dateline || period) && <p>{edition?.dateline ?? period}</p>}
+  </header>
+  <div class="sequence">
+    {works.map(({ id, src, href, alt }, i) => (
+      <a href={href} data-viewer id={'work-' + id} style={{ '--aspect': src.width / src.height }}>
+        <Image src={src} alt={alt} {...photograph(src)}
+          sizes={i === 0 ? 'min(91vw, 110svh, 1040px)' : 'auto, min(91vw, 110svh, 1040px)'} priority={!initial && i === 0}/>
+      </a>
+    ))}
+  </div>
+  <nav aria-label="More series">
+    <a href="/photo/series.html"><Icon name="back" size={17}/>All series</a>
+    {nextSeries && (
+      <a href={nextSeries.url} aria-label={'Next series: ' + nextSeries.title}>
+        {nextSeries.title}<Icon name="arrow" size={17}/>
+      </a>
+    )}
+  </nav>
+</article>
+<style>
+  .edition {
+    /* Fit the opener below the title and keep the same width for every photograph. */
+    width: min(100%, clamp(520px, (100svh - var(--cover-header) - 186px) * var(--ratio), 1040px));
+    margin-inline: auto;
+  }
+  header { text-align: center; margin: clamp(16px, 3svh, 44px) 0 clamp(30px, 5svh, 64px) }
+  h1.gallery-title { font-size: clamp(2rem, 3.75vw, 3.5rem); line-height: 1.08 }
+  p { margin-top: 10px; font-size: .8rem; color: var(--muted) }
+  .sequence { display: grid; justify-items: center; gap: clamp(36px, 9svh, 110px) }
+  .sequence a {
+    /* Keep portrait compositions in view without cropping. */
+    width: min(100%, 88svh * var(--aspect)); cursor: zoom-in; scroll-margin-top: 6svh;
+  }
+  .sequence img { width: 100% }
+  nav, nav a { display: flex; align-items: center; gap: 10px }
+  nav { justify-content: space-between; margin-top: clamp(36px, 7svh, 88px) }
+  nav a { min-height: 44px; font-size: .875rem; color: var(--muted) }
+  nav a:last-child { font: 400 1.32rem/1.3 var(--serif); letter-spacing: -.02em; color: var(--ink) }
+  nav :global(svg) { flex-shrink: 0 }
+  @media(max-width: 700px) {
+    .edition { width: 100% }
+    header { margin: 18px 0 30px }
+    p { font-size: .75rem }
+    .sequence { gap: 10vw }
+    nav a { font-size: .78rem; gap: 6px }
+    nav a:last-child { font-size: 1.09rem }
+  }
+  @media(orientation: landscape) and (max-height: 580px) {
+    .edition { width: min(100%, 120svh) }
+  }
+</style>

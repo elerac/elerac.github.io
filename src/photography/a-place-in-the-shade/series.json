@@ -3,7 +3,11 @@
   "japanese": "日陰の居場所",
   "order": 4,
   "statement": "Three days in Marbella and Málaga in March 2026. Striped awnings, palm shadows and a pair of empty chairs overlooking a square.",
-  "cover": "img_0283",
+  "cover": "img_0313",
+  "edition": {
+    "dateline": "Marbella & Málaga · 10–12 March 2026",
+    "sequence": ["img_0268", "img_0247", "img_0249-2", "img_0258", "img_0278", "img_0313", "img_0387"]
+  },
   "photos": [
     {
       "id": "img_0247",

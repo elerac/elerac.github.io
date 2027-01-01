@@ -1,21 +1,34 @@
 ---
 import { legacySeries } from '../../seriesPaths';
+import { getPortfolio } from '../../portfolio';
 
 // Preserve work and year fragments on old bookmarks.
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const { retired } = await getPortfolio();
+  const redirects = retired.flatMap(({ id, title, destination, links }) => [
+    {
+      params: { legacy: id },
+      props: { title, destination, anchors: Object.fromEntries(links.map(work => ['#work-' + work.id, work.seriesUrl])) },
+    },
+    ...links.filter(work => work.folder !== id).map(work => ({
+      params: { legacy: id + '/' + work.id },
+      props: { title: work.title, destination: work.href },
+    })),
+  ]);
   const albums = Object.entries(legacySeries).flatMap(([series, ids]) =>
     ['', ...ids.map(id => '/' + id)].map(suffix => ({
       params: { legacy: series + suffix },
       props: { destination: '/photo/astrophotography' + suffix + '.html', title: 'Astrophotography' },
     }))
   );
-  return [...albums, {
+  return [...redirects, ...albums, {
     params: { legacy: 'archive' },
     props: { destination: '/photo/photostream.html', title: 'Photostream' },
   }];
 }
 
-const { destination, title } = Astro.props;
+interface Props { destination: string; title: string; anchors?: Record<string, string> }
+const { destination, title, anchors = null } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -24,8 +37,11 @@ const { destination, title } = Astro.props;
     <title>{title} — Ryota Maeda</title>
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(destination, Astro.site)} />
-    <script define:vars={{ destination }}>
-      location.replace(destination + location.search + location.hash);
+    <script define:vars={{ destination, anchors }}>
+      const target = new URL(anchors?.[location.hash] ?? destination, location.origin);
+      target.search = location.search;
+      if (!anchors) target.hash = location.hash;
+      location.replace(target.href);
     </script>
     <noscript><meta http-equiv="refresh" content={'0;url=' + destination} /></noscript>
   </head>

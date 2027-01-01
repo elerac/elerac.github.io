@@ -24,7 +24,7 @@ const start = photos.findIndex(p => p.href === initial?.href);
     </div>
     {initial && (
       <nav class="fallback" aria-label="Photo navigation">
-        <a href={initial.seriesUrl + '#work-' + initial.id}><Icon name="grid" size={16}/>{initial.series}</a>
+        <a href={initial.seriesUrl}><Icon name="grid" size={16}/>{initial.series}</a>
         {photos[start - 1] && <a href={photos[start - 1].href} aria-label="Previous photograph"><Icon name="back"/></a>}
         {photos[start + 1] && <a href={photos[start + 1].href} aria-label="Next photograph"><Icon name="arrow"/></a>}
         <details>
@@ -60,7 +60,7 @@ const start = photos.findIndex(p => p.href === initial?.href);
     <span class="sr-only" role="status"></span>
   </div>
   {photos.map(async work => {
-    const { src, href, title, alt, series, seriesUrl, id } = work;
+    const { src, href, title, alt, series, seriesUrl } = work;
     const { width, height } = src;
     const display = photograph(src, 'viewer');
     const [image, cover] = await Promise.all([
@@ -68,7 +68,7 @@ const start = photos.findIndex(p => p.href === initial?.href);
       getImage(socialPreview(src)),
     ]);
     const photo: Omit<Photo, 'info'> = {
-      href, title, alt, series, seriesUrl: seriesUrl + '#work-' + id,
+      href, title, alt, series, seriesUrl,
       width, height, maxWidth: display.widths.at(-1)!, cover: cover.src, display: image.src,
       srcset: image.srcSet.attribute,
     };

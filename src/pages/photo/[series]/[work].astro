@@ -1,14 +1,19 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import SeriesGallery from '../../../components/SeriesGallery.astro';
-import { getSeries } from '../../../portfolio';
+import Photostream from '../../../components/Photostream.astro';
+import { getPortfolio } from '../../../portfolio';
 
 export async function getStaticPaths() {
-  return (await getSeries()).flatMap(album => album.works.map(initial => ({
-    params: { series: album.id, work: initial.id }, props: { album, initial },
-  })));
+  const { series, photos } = await getPortfolio();
+  const albums = new Map(series.flatMap(album => album.works.map(work => [work.key, album] as const)));
+  const shared = series.flatMap(album => album.works.filter(work => work.shared));
+  return [...photos, ...shared].map(initial => ({
+    params: { series: initial.folder, work: initial.id }, props: { album: albums.get(initial.key), initial },
+  }));
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { album, initial } = Astro.props;
 ---
-<SeriesGallery {...Astro.props} />
+{album ? <SeriesGallery {album} {initial} /> : <Photostream {initial} />}

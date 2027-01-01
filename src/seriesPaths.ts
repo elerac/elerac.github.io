@@ -10,6 +10,18 @@ export function isSeriesId(id: string) {
   return typeof id === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && !reserved.has(id);
 }
 
+// The editorial sequence is independent of the original files and their URLs.
+export function selectWorks<T extends { id: string }>(byKey: Map<string, T>, series: string, sequence: string[]): T[] {
+  const ids = new Set<string>();
+  return sequence.map(ref => {
+    const key = ref.includes('/') ? ref : series + '/' + ref;
+    const photo = byKey.get(key);
+    if (!photo || ids.has(photo.id)) throw new Error(`Unknown or repeated photograph in ${series}: ${key}`);
+    ids.add(photo.id);
+    return photo;
+  });
+}
+
 type SharedSeries = {
   id: string;
   order: number;

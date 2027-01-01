@@ -3,7 +3,10 @@
   "japanese": "ガラスの向こう",
   "order": 9,
   "statement": "From a crowd at the aquarium to the fine threads trailing a jellyfish.",
-  "cover": "img_1109",
+  "cover": "img_7775",
+  "edition": {
+    "sequence": ["img_7775", "107a6379", "img_1109", "img_1041", "img_1157", "107a6350", "img_1155"]
+  },
   "photos": [
     {
       "id": "img_7775",

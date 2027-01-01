@@ -1,10 +1,10 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import SeriesGallery from '../../components/SeriesGallery.astro';
-import { getSeries } from '../../portfolio';
+import { getPortfolio } from '../../portfolio';
 
 export async function getStaticPaths() {
-  return (await getSeries()).map(album => ({
+  return (await getPortfolio()).series.map(album => ({
     params: { series: album.id }, props: { album },
   }));
 }

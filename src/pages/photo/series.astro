@@ -3,14 +3,9 @@ import SeriesCover from '../../components/SeriesCover.astro';
 import Site from '../../layouts/Site.astro';
 import Icon from '../../components/Icon.astro';
 import SeriesMeta from '../../components/SeriesMeta.astro';
-import { getSeries, type Work } from '../../portfolio';
+import { getPortfolio } from '../../portfolio';
 
-const series = await getSeries();
-function thumbnails(cover: Work, works: Work[]) {
-  const others = works.filter(work => work.id !== cover.id);
-  if (others.length <= 2) return [cover, ...others];
-  return [cover, others[0], others[others.length - 1]];
-}
+const { series } = await getPortfolio();
 ---
 <Site page="Photography" title="Series" description="Photographic series by Ryota Maeda.">
   <div class="wrap">
@@ -20,7 +15,7 @@ function thumbnails(cover: Work, works: Work[]) {
     <div class="albums">
       {series.map(({ url, cover, title, works, period }, index) => (
         <a href={url} aria-label={'View series: ' + title}>
-          <SeriesCover photos={thumbnails(cover, works)} priority={index === 0}/>
+          <SeriesCover photo={cover} priority={index === 0}/>
           <SeriesMeta period={period} count={works.length}/>
           <h2 class="album-title">{title} <Icon name="arrow" size={16}/></h2>
         </a>

@@ -2,8 +2,11 @@
   "title": "From Ridge to Leaf",
   "japanese": "稜線から一枚の葉へ",
   "order": 6,
-  "statement": "The series begins with a mountain ridge above the clouds and ends with a close-up of maple leaves in autumn.",
+  "statement": "Across the open hills of Akiyoshidai, through a gap in the branches at Takeda Castle, and into the forest.",
   "cover": "hills",
+  "edition": {
+    "sequence": ["hills", "clouds", "img_4093", "img_1796", "canopy", "maple"]
+  },
   "photos": [
     {
       "id": "clouds",

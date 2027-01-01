@@ -12,6 +12,7 @@ interface Props {
   title?: string;
   cover?: string;
   noindex?: boolean;
+  photostream?: boolean;
 }
 const { page, description, title = page, cover, noindex } = Astro.props;
 const photography = page === 'Photography';
@@ -51,8 +52,8 @@ const links = photography
           <a href="/photo.html" aria-label="Ryota Maeda, photography home" aria-current={photoHome ? 'page' : undefined}>Ryota Maeda</a>
         </Byline>}
         {links.map(([label, href], i) => (
-          <a href={href} aria-current={canonical.pathname === href ? 'page'
-            : label === 'Series' && canonical.pathname.startsWith('/photo/') && canonical.pathname !== '/photo/photostream.html' ? 'location' : undefined}>
+          <a href={href} aria-current={canonical.pathname === href || (Astro.props.photostream && label === 'Photostream') ? 'page'
+            : label === 'Series' && canonical.pathname.startsWith('/photo/') && !Astro.props.photostream ? 'location' : undefined}>
             {label}{photography && i === links.length - 1 && <Icon name="out" size={15} />}
           </a>
         ))}

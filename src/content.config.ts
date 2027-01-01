@@ -79,6 +79,10 @@ const series = defineCollection({
     title: z.string().min(1),
     order: z.number(),
     japanese: z.string().optional(),
+    edition: z.object({
+      dateline: z.string().optional(),
+      sequence: z.array(z.string().min(1)).min(1),
+    }).optional(),
     statement: z.string().optional(),
     cover: z.string().optional(),
     photos: z.array(z.object({

@@ -48,7 +48,7 @@ for (const file of files) {
     if (tagName !== 'a' || !/^(?:https?:)?\/\//i.test(a.href)) check(a.href);
     check(a.src);
     check(a.poster);
-    if (tagName === 'dialog' && a['data-context'] === 'series' && 'open' in a) direct = true;
+    if (tagName === 'dialog' && a['data-context'] && 'open' in a) direct = true;
     if (tagName === 'a' && 'data-viewer' in a) viewerLinks.push(a.href);
     const photo = a['data-photo'] && JSON.parse(a['data-photo']);
     if (photo) {

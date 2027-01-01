@@ -3,7 +3,10 @@
   "japanese": "行き交う",
   "order": 3,
   "statement": "A clock rises above the benches at Osaka Station. Long shadows give way to overhead wires at dusk and a red train under the platform lights.",
-  "cover": "img_0088",
+  "cover": "107a3763",
+  "edition": {
+    "sequence": ["img_0018", "107a6486", "where-light-falls/107a2419", "where-light-falls/107a3763", "img_0088", "img_0256", "img_3895"]
+  },
   "photos": [
     {
       "id": "img_0018",

@@ -11,7 +11,7 @@ import { photoRights } from '../scripts/photo-rights.mjs';
 import photoService from '../scripts/photo-service.mjs';
 import { readCapture } from '../scripts/capture.mjs';
 import { photoRows } from '../src/photoRows.ts';
-import { isSeriesId, resolveSharedSeries } from '../src/seriesPaths.ts';
+import { isSeriesId, resolveSharedSeries, selectWorks } from '../src/seriesPaths.ts';
 
 const run = promisify(execFile);
 const importer = fileURLToPath(new URL('../scripts/add-photo.mjs', import.meta.url));
@@ -32,6 +32,16 @@ test('new series cannot replace photostream, index or redirect pages', () => {
     assert.equal(isSeriesId(id), false, id);
   }
   assert.equal(isSeriesId('new-work'), true);
+});
+
+test('editions select and order photos without changing the archive', () => {
+  const photos = new Map(['sky/a', 'sky/b', 'dawn/c', 'dawn/b'].map(key => [key, { id: key.split('/')[1], key }]));
+  const select = ids => selectWorks(photos, 'sky', ids);
+  assert.deepEqual(select(['dawn/c', 'a']).map(p => p.key), ['dawn/c', 'sky/a']);
+  assert.deepEqual([...photos.keys()], ['sky/a', 'sky/b', 'dawn/c', 'dawn/b']);
+  assert.throws(() => select(['missing']), /Unknown or repeated/);
+  assert.throws(() => select(['b', 'b']), /Unknown or repeated/);
+  assert.throws(() => select(['b', 'dawn/b']), /Unknown or repeated/);
 });
 
 test('shared series resolve exact original keys in sequence and keep routes unique', () => {

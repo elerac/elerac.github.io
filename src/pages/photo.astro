@@ -8,7 +8,7 @@ import PhotoViewer from '../components/PhotoViewer.astro';
 import { socialPreview } from '../photoImages';
 import { getPhotoHome } from '../portfolio';
 
-const { opening, cropY, albums, hasMore } = await getPhotoHome();
+const { opening, cropY, albums } = await getPhotoHome();
 const cover = await getImage(socialPreview(opening[0].src));
 ---
 <Site page="Photography" description="Ryota Maeda’s photography portfolio. Browse photographs by series or year." cover={cover.src}>
@@ -25,16 +25,13 @@ const cover = await getImage(socialPreview(opening[0].src));
         <h2 id="series-heading">Series</h2>
       </div>
       <div class="albums">
-        {albums.map(({ title, url, previews }) => (
+        {albums.map(({ title, url, cover }) => (
           <a class="album" href={url} aria-label={'View series: ' + title}>
-            <SeriesCover photos={previews}/>
+            <SeriesCover photo={cover}/>
             <h3 class="album-title">{title} <Icon name="arrow" size={16}/></h3>
           </a>
         ))}
       </div>
-      {hasMore && <div class="bottom-link">
-        <a class="more" href="/photo/series.html">All series <Icon name="arrow"/></a>
-      </div>}
     </section>
     <section id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
@@ -50,8 +47,6 @@ const cover = await getImage(socialPreview(opening[0].src));
   .section-head { border-top: 1px solid var(--line); padding-block: 22px 18px }
   .section-head h2, #about h2 { font-size: clamp(1.5rem, 1.95vw, 1.875rem) }
   .albums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 44px) clamp(20px, 3vw, 50px) }
-  .bottom-link { display: flex; justify-content: flex-end; margin-top: clamp(24px, 2.6vw, 40px) }
-  .bottom-link a { padding-block: 9px }
   .album-title { margin-top: 13px }
   #about { border-top: 1px solid var(--line); padding-top: 32px; color: var(--muted); font-size: .92rem; line-height: 1.7 }
   #about h2 { margin-bottom: .65em }

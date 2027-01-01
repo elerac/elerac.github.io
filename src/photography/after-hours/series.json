@@ -4,6 +4,9 @@
   "order": 5,
   "statement": "As daylight fades, shop windows and passing headlights pick out figures on the street.",
   "cover": "107a0387",
+  "edition": {
+    "sequence": ["107a6847", "107a6856", "107a4606", "107a6837", "107a5479", "107a0387", "107a0374", "107a0377", "107a2313"]
+  },
   "photos": [
     {
       "id": "107a6847",
