@@ -5,7 +5,8 @@ import PhotoViewer from './PhotoViewer.astro';
 import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
 import SeriesMeta from './SeriesMeta.astro';
-import { thumbnail, type Work, type getSeries } from '../portfolio';
+import { thumbnail, socialPreview } from '../photoImages';
+import type { Work, getSeries } from '../portfolio';
 
 interface Props {
   album: Awaited<ReturnType<typeof getSeries>>[number];
@@ -14,8 +15,8 @@ interface Props {
 const { album: { title, statement, works, period, cover, url }, initial } = Astro.props;
 const description = statement ?? `${title}, a photographic series by Ryota Maeda.`;
 const threeColumns = works.length === 3 || works.length > 4;
-const preview = await getImage({ src: cover.src, width: 1200, format: 'jpg' });
-const social = initial && await getImage({ src: initial.src, width: Math.min(initial.src.width, 1200), format: 'jpg' });
+const preview = await getImage(socialPreview(cover.src));
+const social = initial && await getImage(socialPreview(initial.src));
 const gallery = initial && { title, alt: description, href: url, cover: preview.src };
 ---
 <Site page="Photography" title={initial?.title ?? title} description={initial?.alt ?? description} cover={social?.src ?? preview.src}>

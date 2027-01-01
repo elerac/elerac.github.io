@@ -2,16 +2,6 @@ import { ordered } from './collections';
 import portfolio from './data/portfolio.json';
 import { resolveSharedSeries } from './seriesPaths';
 
-// Reuse the same generated files and browser cache across galleries.
-export const thumbnail = { width: 800, widths: [160, 240, 320, 360, 480, 640, 800, 1024], quality: 87 };
-
-// Reserve the full resolution for zoom. Round down to keep portraits within 2560px.
-export function photograph(src: Work['src']) {
-  const width = Math.max(1, Math.min(src.width, 2560, Math.floor(src.width * 2560 / src.height)));
-  const widths = [360, 480, 720, 960, 1200, 1440, 1600, 2048].filter(w => w < width);
-  return { width, widths: [...widths, width], quality: 92 };
-}
-
 export async function getSeries() {
   const entries = await ordered('series');
   const series = entries.map(({ id, data }) => ({ id, data, shared: false }));

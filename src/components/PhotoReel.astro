@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import { photograph, type Work } from '../portfolio';
+import { photograph } from '../photoImages';
+import type { Work } from '../portfolio';
 import Icon from './Icon.astro';
 
 interface Props { photos: Work[]; cropY: Record<string, number> }

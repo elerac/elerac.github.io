@@ -65,11 +65,11 @@ export function spring(draw: (current: Pose) => void) {
   let complete: (() => void) | undefined;
   let omega = 0;
 
-  function set(next: Pose, speedX = 0) {
+  function set(next: Pose) {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     target = complete = undefined;
-    velocity = pose(speedX, 0, 0, 0);
+    velocity = pose(0, 0, 0, 0);
     current = { ...next };
     last = performance.now();
     draw(current);
@@ -96,7 +96,7 @@ export function spring(draw: (current: Pose) => void) {
       // Stop once residual travel is subpixel, including the velocity tail.
       if (Math.abs(current[key] - target[key]) + Math.abs(velocity[key]) / omega > tolerance[key]) settled = false;
     }
-    if (settled) {
+    if (settled || reduced.matches) {
       const done = complete;
       set(target);
       done?.();
@@ -107,14 +107,20 @@ export function spring(draw: (current: Pose) => void) {
   }
 
   function drag(next: Pose) {
-    target = complete = undefined;
     const now = performance.now();
-    const dt = clamp(now - last, 4, 80) / 1000;
-    const mix = 1 - Math.exp(-dt * 55);
-    for (const key of axes) {
-      const v = (next[key] - current[key]) / dt;
-      velocity[key] += (v - velocity[key]) * mix;
+    if (target) {
+      // A new drag starts at its own origin. The distance remaining on an
+      // interrupted spring is not part of the user's flick.
+      velocity = pose(0, 0, 0, 0);
+    } else {
+      const dt = clamp(now - last, 4, 80) / 1000;
+      const mix = 1 - Math.exp(-dt * 55);
+      for (const key of axes) {
+        const v = (next[key] - current[key]) / dt;
+        velocity[key] += (v - velocity[key]) * mix;
+      }
     }
+    target = complete = undefined;
     current = next;
     last = now;
     schedule();
@@ -139,6 +145,16 @@ export function spring(draw: (current: Pose) => void) {
     const bound = frequency * (next[key] - current[key]);
     velocity[key] = clamp(velocity[key], Math.min(0, bound), Math.max(0, bound));
   }
+  function slide(next: Pose, offset: number, speedX: number, done: () => void) {
+    const frequency = 36;
+    if (!reduced.matches) {
+      set({ ...next, x: next.x + offset });
+      velocity.x = speedX;
+      // A long, fast flick can leave very little travel to the center.
+      constrain('x', next, frequency);
+    }
+    to(next, done, frequency);
+  }
   function frameInfo(next: Pose) {
     // Keep the photograph inside the remaining space even on a fast flick.
     const frequency = 34;
@@ -154,7 +170,7 @@ export function spring(draw: (current: Pose) => void) {
     to(next, done, frequency);
   }
   return {
-    set, drag, to, land, frameInfo,
+    set, drag, to, slide, land, frameInfo,
     get current() { return { ...current }; },
     get destination() { return target && { ...target }; },
     get speed() { return performance.now() - last > 90 ? pose(0, 0, 0, 0) : velocity; },

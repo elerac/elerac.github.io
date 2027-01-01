@@ -41,10 +41,15 @@ test('the photo build rejects missing rights and private EXIF on zoom images', a
     fileURLToPath(new URL('../scripts/check-site.mjs', import.meta.url)),
   ], { cwd });
   await mkdir(join(cwd, 'dist/_astro'), { recursive: true });
+  const photo = { href: '/photo.html', srcset: '/_astro/small.webp 360w, /_astro/full.webp 3840w' };
   await writeFile(join(cwd, 'dist/photo.html'),
-    `<link rel="canonical" href="${new URL('/photo.html', config.site)}"><a href="/_astro/full.webp">Zoom</a>`);
+    `<link rel="canonical" href="${new URL('/photo.html', config.site)}">
+     <a href="/photo.html" data-viewer>Zoom</a>
+     <template data-photo='${JSON.stringify(photo)}'></template>`);
   const path = join(cwd, 'dist/_astro/full.webp');
   const sample = sharp({ create: { width: 10, height: 10, channels: 3, background: 'teal' } });
+  await sample.clone().withXmp(photoRights).webp().toFile(join(cwd, 'dist/_astro/small.webp'));
+  await assert.rejects(check(), /full\.webp/);
   await sample.clone().webp().toFile(path);
   await assert.rejects(check(), /Unexpected photo metadata/);
   await sample.clone().withXmp(photoRights).withExif({ IFD0: { Artist: 'Private' } }).webp().toFile(path);

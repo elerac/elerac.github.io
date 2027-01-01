@@ -1,6 +1,69 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { gestures } from '../src/viewer/gestures.ts';
+import { photograph } from '../src/photoImages.ts';
+import { discardFrame, previewSource, requestImage } from '../src/viewer/images.ts';
 import { advance, anchored, dismissWidth, pose, spring, thumbnail } from '../src/viewer/motion.ts';
+
+test('only the viewer includes the zoom candidate, capped on the long edge', () => {
+  for (const [width, height, display, zoom] of [
+    [3840, 2560, 2560, 3840],
+    [3000, 4500, 1706, 2560],
+    [1800, 2700, 1706, 1800],
+    [960, 640, 960, 960],
+    [200, 300, 200, 200],
+  ]) {
+    const src = { width, height };
+    const normal = photograph(src);
+    const viewer = photograph(src, 'viewer');
+    assert.equal(normal.width, display);
+    assert.equal(normal.widths.at(-1), display);
+    assert.equal(viewer.width, display);
+    assert.equal(viewer.widths.at(-1), zoom);
+    assert.deepEqual(viewer.widths, zoom > display ? [...normal.widths, zoom] : normal.widths);
+    assert.ok(viewer.widths.every((w, i) => w > (viewer.widths[i - 1] ?? 0)));
+  }
+});
+
+test('only the current photo requests a small fallback when its thumbnail is unavailable', () => {
+  const photo = { srcset: 'small.webp 360w, large.webp 960w' };
+  assert.equal(previewSource(photo, 'thumb.avif', true), 'thumb.avif');
+  assert.equal(previewSource(photo, 'thumb.avif', false), 'thumb.avif');
+  assert.equal(previewSource(photo, '', true), 'small.webp');
+  assert.equal(previewSource(photo, '', false), undefined);
+});
+
+test('prefetch is promoted on selection and zoom stops requesting above native size', t => {
+  globalThis.Image = class {};
+  globalThis.devicePixelRatio = 2;
+  t.after(() => {
+    delete globalThis.Image;
+    delete globalThis.devicePixelRatio;
+  });
+  const photo = { display: 'large.webp', srcset: 'large.webp 960w, full.webp 1800w', maxWidth: 1800 };
+  const frame = { image: new Image() };
+  const prefetch = requestImage(frame, photo, 480, false);
+  assert.equal(prefetch.fetchPriority, 'low');
+  assert.equal(requestImage(frame, photo, 480, true), undefined);
+  assert.equal(prefetch.fetchPriority, 'high');
+  const zoom = requestImage(frame, photo, 1200, true);
+  assert.equal(zoom.sizes, '900px');
+  assert.equal(zoom.srcset, photo.srcset);
+  assert.equal(requestImage(frame, photo, 1800, true), undefined);
+  assert.equal(frame.request, zoom);
+});
+
+test('discarding a frame cancels only its unfinished off-screen request', t => {
+  const image = { remove: t.mock.fn() };
+  const request = { complete: false, removeAttribute: t.mock.fn() };
+  discardFrame({ image, request });
+  assert.deepEqual(request.removeAttribute.mock.calls.map(call => call.arguments[0]), ['src', 'srcset']);
+  request.complete = true;
+  discardFrame({ image, request });
+  discardFrame({ image, request: image });
+  assert.equal(request.removeAttribute.mock.callCount(), 2);
+  assert.equal(image.remove.mock.callCount(), 3);
+});
 
 function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} ≠ ${expected}`);
@@ -84,6 +147,110 @@ function mockFrames(t) {
 
   return { frames, tick, get id() { return id; }, set time(ms) { time = ms; } };
 }
+
+test('fast slides in either direction stop at the center without revealing another frame', t => {
+  const clock = mockFrames(t);
+  const base = pose(195, 422, 390);
+  let time = 0;
+  for (const direction of [-1, 1]) {
+    const offsets = [];
+    const motion = spring(p => offsets.push(direction * (p.x - base.x)));
+    let done = 0;
+    motion.slide(base, direction * 66, -direction * 6500, () => done++);
+    for (let i = 0; motion.destination && i < 60; i++) clock.tick(time += 8);
+    assert.equal(done, 1);
+    assert.equal(motion.current.x, base.x);
+    assert.ok(offsets.every((x, i) => x >= 0 && (!i || x <= offsets[i - 1])));
+  }
+});
+
+test('reduced motion finishes a running slide once and skips the next transition', t => {
+  const clock = mockFrames(t);
+  const reduced = { matches: false };
+  globalThis.matchMedia = () => reduced;
+  const base = pose(195, 422, 390);
+  const positions = [];
+  const motion = spring(p => positions.push(p.x));
+  let done = 0;
+  motion.slide(base, 406, 0, () => done++);
+  reduced.matches = true;
+  clock.tick(8);
+  motion.slide(base, -406, 0, () => done++);
+  assert.deepEqual(positions, [601, 195, 195]);
+  assert.equal(done, 2);
+  assert.equal(clock.frames.size, 0);
+});
+
+function touchViewer(t) {
+  const clock = mockFrames(t);
+  const canvas = new EventTarget();
+  canvas.setPointerCapture = () => {};
+  const fit = () => pose(195, 422, 390);
+  const motion = spring(() => {});
+  motion.set(fit());
+  const slide = t.mock.fn();
+  const dismiss = t.mock.fn();
+  const settle = (p, direct) => direct ? motion.set(p) : motion.to(p);
+  gestures(canvas, {
+    motion, fit, settle, slide, dismiss, grip: new EventTarget(),
+    active: () => true, canMove: () => true, infoOpen: () => false,
+    origin: () => pose(100, 400, 140, 0), limit: p => p, toggleControls() {},
+  });
+  function touch(type, id, x) {
+    canvas.dispatchEvent(Object.assign(new Event(type), {
+      pointerType: 'touch', pointerId: id, button: 0, clientX: x, clientY: 422,
+    }));
+  }
+  return { clock, canvas, motion, fit, slide, dismiss, touch };
+}
+
+test('a small drag interrupting a slide does not inherit its flick velocity', t => {
+  const { clock, motion, fit, slide, touch } = touchViewer(t);
+  motion.slide(fit(), 406, 0, () => assert.fail('interrupted slide'));
+  clock.tick(64);
+  touch('pointerdown', 1, 200);
+  touch('pointermove', 1, 188);
+  touch('pointerup', 1, 188);
+  clock.tick(600);
+  assert.equal(slide.mock.callCount(), 0);
+  assert.deepEqual(motion.current, fit());
+});
+
+test('losing either finger cancels the pinch without dismissing or resetting a later zoom', t => {
+  const { clock, motion, fit, dismiss, touch } = touchViewer(t);
+  let time = 0;
+  for (const type of ['pointercancel', 'lostpointercapture']) {
+    touch('pointerdown', 1, 50);
+    touch('pointerdown', 2, 350);
+    touch('pointermove', 2, 200);
+    assert.ok(motion.current.width < fit().width);
+    touch(type, 1, 50);
+    touch('pointerup', 2, 200);
+    clock.tick(time += 500);
+    assert.deepEqual(motion.current, fit());
+    assert.equal(dismiss.mock.callCount(), 0);
+  }
+  const zoom = { ...fit(), width: 780 };
+  motion.set(zoom);
+  touch('pointerdown', 1, 100);
+  touch('pointercancel', 1, 100);
+  assert.equal(motion.destination, undefined);
+  assert.deepEqual(motion.current, zoom);
+});
+
+test('tapping during a wheel shrink returns the photograph to full opacity', t => {
+  const { clock, canvas, motion, fit, touch } = touchViewer(t);
+  globalThis.window = { setTimeout };
+  t.after(() => { delete globalThis.window; });
+  canvas.dispatchEvent(Object.assign(new Event('wheel'), {
+    clientX: 195, clientY: 422, deltaY: 30, deltaMode: 0,
+  }));
+  assert.ok(motion.current.opacity < 1);
+  touch('pointerdown', 1, 100);
+  touch('pointerup', 1, 100);
+  clock.tick(500);
+  assert.deepEqual(motion.current, fit());
+});
 
 test('continuous input shares one frame and cannot starve a running spring', t => {
   const clock = mockFrames(t);

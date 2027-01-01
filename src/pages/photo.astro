@@ -5,10 +5,11 @@ import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import PhotoReel from '../components/PhotoReel.astro';
 import PhotoViewer from '../components/PhotoViewer.astro';
+import { socialPreview } from '../photoImages';
 import { getPhotoHome } from '../portfolio';
 
 const { opening, cropY, albums, hasMore } = await getPhotoHome();
-const cover = await getImage({ src: opening[0].src, width: Math.min(opening[0].src.width, 1200), format: 'jpg' });
+const cover = await getImage(socialPreview(opening[0].src));
 ---
 <Site page="Photography" description="Ryota Maeda’s photography portfolio. Browse photographs by series or year." cover={cover.src}>
   <script is:inline>

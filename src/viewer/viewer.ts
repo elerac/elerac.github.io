@@ -1,6 +1,7 @@
 import { gestures } from './gestures';
 import { anchored, clamp, pose, spring, thumbnail, type Pose } from './motion';
-import { load, metadata, number, plainClick, retain, saveData, type Photo } from './photos';
+import { discardFrame, previewSource, requestImage, type Frame } from './images';
+import { metadata, number, plainClick, saveData, type Photo } from './photos';
 
 const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
 const get = <T extends HTMLElement = HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
@@ -10,13 +11,16 @@ const canvas = get('.canvas');
 const shade = get('.shade');
 const panel = get('#photo-info');
 const details = get('.details');
+const capture = get('.capture');
 const grip = get('.grip');
 const counter = dialog.querySelector<HTMLElement>('.counter');
 const chrome = get('.chrome');
 const previous = get<HTMLButtonElement>('.previous');
 const next = get<HTMLButtonElement>('.next');
 const info = get('.info');
-const series = dialog.querySelector<HTMLAnchorElement>('.series-link');
+const series = get<HTMLAnchorElement>('.series-link, .album-link');
+const seriesTitle = series.querySelector('span')!;
+const status = get('[role="status"]');
 const close = get('.close');
 const photos: Photo[] = [...dialog.querySelectorAll<HTMLTemplateElement>('template[data-photo]')]
   .map(info => ({ ...JSON.parse(info.dataset.photo!), info }));
@@ -24,7 +28,7 @@ const byPath = new Map(photos.map(p => [p.href, p]));
 const gallery = document.querySelector<HTMLElement>('[data-gallery]')?.dataset.gallery;
 const galleryMetadata = gallery ? JSON.parse(gallery) : undefined;
 const thumbnails = new Map<Photo, HTMLAnchorElement>();
-const images = new Map<Photo, HTMLImageElement>();
+const frames = new Map<Photo, Frame>();
 let sequence: Photo[];
 let index: number;
 let source: HTMLImageElement;
@@ -54,6 +58,7 @@ function area(progress = Number(infoOpen)) {
     height: Math.max(1, boundsRect.height - (sheet ? space : 0)),
   };
 }
+function slideDistance() { return area().width + 16; }
 function fit(p = current(), progress = Number(infoOpen)) {
   const { width, height } = area(progress);
   return pose(boundsRect.left + width / 2, boundsRect.top + height / 2,
@@ -73,7 +78,7 @@ function limit(p: Pose) {
   return pose(clamp(p.x, base.x - dx, base.x + dx), clamp(p.y, base.y - dy, base.y + dy), p.width, 1, base.info);
 }
 function paint(photo: Photo, p: Pose) {
-  const image = images.get(photo);
+  const image = frames.get(photo)?.image;
   if (!image) return;
   const x = p.x - p.width / 2;
   const y = p.y - p.width * photo.height / photo.width / 2;
@@ -104,31 +109,43 @@ function draw(p: Pose) {
   }
   paint(current(), p);
   const base = fit();
+  const offset = p.x - base.x;
+  const aligned = !closing && p.info === base.info && Math.abs(p.width - base.width) <= .1 && p.opacity >= .999;
   for (const step of [-1, 1]) {
     const photo = sequence[index + step];
-    const image = images.get(photo);
+    const image = frames.get(photo)?.image;
     if (!image) continue;
-    const offset = p.x - base.x;
-    const hidden = closing || p.info !== base.info || Math.abs(p.width - base.width) > .1 || p.opacity < .999 || offset * step >= 0;
-    if (image.hidden !== hidden) image.hidden = hidden;
-    if (!hidden) paint(photo, { ...fit(photo), x: p.x + step * (area().width + 16) });
+    const hidden = !aligned || offset * step >= 0;
+    if (image.hidden !== hidden) {
+      // A lazy thumbnail may have loaded since we prepared the neighbor.
+      if (!hidden && !image.src) {
+        const src = thumbnails.get(photo)?.querySelector('img')?.currentSrc;
+        if (src) image.src = src;
+      }
+      image.hidden = hidden;
+    }
+    if (!hidden) paint(photo, { ...fit(photo), x: p.x + step * slideDistance() });
   }
 }
 const motion = spring(draw);
 
 function mount(photo: Photo, image: HTMLImageElement) {
-  const old = images.get(photo);
+  const frame = frames.get(photo);
   // Size the composited layer to the selected resource, not the original
   // 3840px file at device pixel ratio. Keep the exact aspect during swaps.
-  if (old !== image) {
+  if (frame?.image !== image) {
     const width = parseFloat(image.sizes) || fit(photo).width;
     image.style.width = width + 'px';
     image.style.height = (width * photo.height / photo.width) + 'px';
     image.draggable = false;
     image.alt = photo.alt;
-    images.set(photo, image);
-    if (old) old.replaceWith(image);
-    else canvas.append(image);
+    if (frame) {
+      frame.image.replaceWith(image);
+      frame.image = image;
+    } else {
+      frames.set(photo, { image });
+      canvas.append(image);
+    }
   }
   const selected = photo === current();
   if (image.hidden === selected) image.hidden = !selected;
@@ -144,46 +161,49 @@ function failure(photo: Photo) {
   retry.textContent = 'Try again';
   retry.addEventListener('click', () => {
     message.remove();
-    sharpen(photo, motion.current.width);
+    // A retry can arrive while the thumbnail is still expanding.
+    void sharpen(photo, (motion.destination ?? motion.current).width);
   });
   message.append('Higher resolution unavailable. ', retry);
   screen.append(message);
 }
-const requests = new Map<Photo, Promise<HTMLImageElement>>();
-function sharpen(photo: Photo, width: number) {
-  const promise = load(photo, width, photo === current() ? 'high' : 'low');
-  if (requests.get(photo) === promise) return;
-  requests.set(photo, promise);
-  promise.then(image => {
-    if (requests.get(photo) !== promise || !images.has(photo)) return;
-    if (photo === current()) dialog.querySelector('.failure')?.remove();
-    const visible = !images.get(photo)!.hidden;
-    mount(photo, image);
-    if (visible) draw(motion.current);
-  }, () => {
-    if (requests.get(photo) === promise) failure(photo);
-  });
+async function sharpen(photo: Photo, width: number) {
+  const frame = frames.get(photo)!;
+  const image = requestImage(frame, photo, width, photo === current());
+  if (!image) return;
+  try {
+    await image.decode();
+  } catch {
+    if (frames.get(photo)?.request === image) {
+      frame.request = undefined;
+      failure(photo);
+    }
+    return;
+  }
+  // A fast swipe or another zoom may have superseded this request.
+  if (frames.get(photo)?.request !== image) return;
+  if (photo === current()) dialog.querySelector('.failure')?.remove();
+  const visible = !frame.image.hidden;
+  mount(photo, image);
+  if (visible) draw(motion.current);
 }
 function prepare() {
-  const nearby = sequence.slice(Math.max(0, index - 1), index + 2);
-  retain(nearby);
-  for (const [photo, image] of images) {
+  const nearby = [current(), sequence[index - 1], sequence[index + 1]].filter(Boolean);
+  for (const [photo, frame] of frames) {
     if (nearby.includes(photo)) continue;
-    image.remove();
-    images.delete(photo);
-    requests.delete(photo);
+    discardFrame(frame);
+    frames.delete(photo);
   }
-  for (const photo of [current(), ...nearby.filter(p => p !== current())]) {
-    let preview = images.get(photo);
-    if (!preview || (!preview.src && photo === current())) {
+  for (const photo of nearby) {
+    const selected = photo === current();
+    const preview = frames.get(photo)?.image ?? new Image();
+    if (!preview.src) {
       const thumb = thumbnails.get(photo)?.querySelector('img');
-      preview = new Image();
-      const src = thumb?.currentSrc;
+      const src = previewSource(photo, thumb?.currentSrc, selected);
       if (src) preview.src = src;
-      else if (!saveData || photo === current()) preview.src = photo.srcset.split(' ')[0];
     }
     mount(photo, preview);
-    if (!saveData || photo === current()) sharpen(photo, fit(photo).width);
+    if (selected || !saveData) void sharpen(photo, fit(photo).width);
   }
 }
 
@@ -201,17 +221,17 @@ function toggleControls() {
   else hideControls();
 }
 function fillPanel() {
-  details.replaceChildren(current().info.content.cloneNode(true));
+  capture.replaceChildren(current().info.content.cloneNode(true));
   details.scrollTop = 0;
 }
 function previewInfo(progress: number) {
-  if (!details.firstChild) fillPanel();
+  if (!capture.firstChild) fillPanel();
   return fit(current(), progress);
 }
 function setInfo(enabled: boolean) {
   if (!active()) return;
   reset();
-  if (enabled && !details.firstChild) fillPanel();
+  if (enabled && !capture.firstChild) fillPanel();
   infoOpen = enabled;
   info.ariaExpanded = String(enabled);
   if (!enabled && panel.contains(document.activeElement)) info.focus({ preventScroll: true });
@@ -221,7 +241,7 @@ function setInfo(enabled: boolean) {
   sliding = false;
   const target = fit();
   motion.frameInfo(target);
-  if (!enabled) sharpen(current(), target.width);
+  if (!enabled) void sharpen(current(), target.width);
 }
 function revealSource() {
   const rect = source.getBoundingClientRect();
@@ -235,7 +255,7 @@ function select(sync: boolean) {
   const link = thumbnails.get(p)!;
   if (dialog.dataset.context === 'home') link.dispatchEvent(new Event('photo-select'));
   source = link.querySelector('img')!;
-  source.loading = 'eager';
+  if (!source.currentSrc) source.loading = 'eager';
   if (sync) revealSource();
   source.style.opacity = '0';
   metadata(p);
@@ -245,14 +265,12 @@ function select(sync: boolean) {
   if ((focus === previous && previous.disabled) || (focus === next && next.disabled)) {
     close.focus({ preventScroll: true });
   }
-  if (series) {
-    series.href = p.seriesUrl;
-    series.querySelector('span')!.textContent = p.series;
-  }
+  series.href = p.seriesUrl;
+  seriesTitle.textContent = p.series;
   if (counter) counter.textContent = number(index + 1) + ' / ' + number(sequence.length);
-  get('[role="status"]').textContent = `${index + 1} of ${sequence.length}. ${p.alt}`;
+  status.textContent = `${index + 1} of ${sequence.length}. ${p.alt}`;
   if (infoOpen) fillPanel();
-  else details.replaceChildren();
+  else capture.replaceChildren();
   dialog.querySelector('.failure')?.remove();
   zoomState(false);
   prepare();
@@ -265,7 +283,7 @@ function settle(target: Pose, direct = false) {
   sliding = false;
   const zoomed = target.width > fit().width + .01;
   zoomState(zoomed);
-  if (zoomed) sharpen(current(), target.width);
+  if (zoomed) void sharpen(current(), target.width);
   if (direct) motion.set(target);
   else motion.to(target, undefined, 45);
 }
@@ -283,10 +301,8 @@ function slide(step: number, speedX = 0) {
   index += step;
   history.replaceState(history.state, '', current().href);
   select(true);
-  const base = fit();
   sliding = true;
-  motion.set({ ...base, x: base.x + step * (area().width + 16) + offset }, speedX);
-  motion.to(base, () => { sliding = false; }, 36);
+  motion.slide(fit(), step * slideDistance() + offset, speedX, () => { sliding = false; });
 }
 
 function open(photo: Photo, entry: 'push' | 'forward' | 'direct' = 'push') {
@@ -349,11 +365,9 @@ function finish() {
   source.style.removeProperty('opacity');
   dialog.close();
   dialog.querySelector('.failure')?.remove();
-  details.replaceChildren();
-  canvas.replaceChildren();
-  images.clear();
-  requests.clear();
-  retain([]);
+  capture.replaceChildren();
+  for (const frame of frames.values()) discardFrame(frame);
+  frames.clear();
   history.scrollRestoration = scrollMode;
   thumbnails.get(current())!.focus({ preventScroll: true });
   closing = false;
@@ -410,7 +424,7 @@ screen.addEventListener('fullscreenchange', () => {
   else if (expanded) void document.exitFullscreen().catch(() => {});
 });
 // A series title points back to the grid already underneath this viewer.
-if (dialog.dataset.context === 'series') series?.addEventListener('click', event => {
+if (dialog.dataset.context === 'series') series.addEventListener('click', event => {
   if (!plainClick(event)) return;
   event.preventDefault();
   dismiss();
@@ -482,7 +496,7 @@ const resize = new ResizeObserver(() => {
   const before = boundsRect;
   const size = panelSize;
   const wasSheet = sheet;
-  const scale = motion.current.width / fit().width;
+  const scale = (motion.destination ?? motion.current).width / fit().width;
   measure();
   if (boundsRect.width === before.width && boundsRect.height === before.height &&
       boundsRect.top === before.top && size === panelSize && sheet === wasSheet) return;
@@ -497,7 +511,7 @@ const resize = new ResizeObserver(() => {
     const base = fit();
     const zoomed = dialog.hasAttribute('data-zoomed');
     settle(zoomed ? { ...base, width: base.width * scale } : base);
-    if (!zoomed) sharpen(current(), base.width);
+    if (!zoomed) void sharpen(current(), base.width);
   }
 });
 resize.observe(canvas);

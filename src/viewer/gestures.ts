@@ -1,4 +1,4 @@
-import { anchored, clamp, dismissWidth, type Pose, type spring } from './motion';
+import { anchored, clamp, dismissWidth, type Pose, type spring } from './motion.ts';
 
 interface Controls {
   motion: ReturnType<typeof spring>;
@@ -101,8 +101,8 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
   function begin(e: PointerEvent) {
     if (!active() || e.button !== 0 || points.size >= 2) return;
     gripTap = e.currentTarget === controls.grip;
-    clearTimeout(wheelTimer);
-    wheelTimer = 0;
+    // A tap may only toggle the controls. Finish any pending wheel zoom first.
+    if (wheelTimer) finishWheel();
     points.set(e.pointerId, e);
     canvas.setPointerCapture(e.pointerId);
     start = fingers();
@@ -160,6 +160,13 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
   });
   function end(e: PointerEvent) {
     if (!points.delete(e.pointerId)) return;
+    // Losing either pointer cancels the entire pinch. A later pointerup must
+    // not commit a dismissal, and a cancelled tap must leave zoom intact.
+    if (e.type !== 'pointerup') {
+      if (mode !== 'tap') release(true);
+      reset();
+      return;
+    }
     if (points.size) {
       // After a pinch the remaining finger can only pan, never advance a frame.
       start = fingers();
@@ -167,11 +174,10 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
       mode = 'pan';
       return;
     }
-    const cancelled = e.type !== 'pointerup';
     const priorTap = lastTap;
     lastTap = undefined;
-    if (gripTap && !cancelled) controls.setInfo(false);
-    else if (mode === 'tap' && !cancelled && e.pointerType === 'touch') {
+    if (gripTap) controls.setInfo(false);
+    else if (mode === 'tap' && e.pointerType === 'touch') {
       if (controls.infoOpen()) controls.setInfo(false);
       else if (priorTap && e.timeStamp - priorTap.timeStamp < 300 &&
         Math.hypot(e.clientX - priorTap.clientX, e.clientY - priorTap.clientY) < 32) {
@@ -180,15 +186,14 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
         lastTap = e;
         controls.toggleControls();
       }
-    }
-    else if (mode === 'tap' && !cancelled) {
+    } else if (mode === 'tap') {
       const p = motion.current;
       const img = canvas.querySelector<HTMLElement>('[data-current]')!;
       const rect = img.getBoundingClientRect();
       if (p.opacity === 1 && p.width <= fit().width && (e.clientX < rect.left || e.clientX > rect.right ||
         e.clientY < rect.top || e.clientY > rect.bottom)) dismiss();
       else toggle(e.clientX, e.clientY);
-    } else release(cancelled);
+    } else release(false);
     mode = 'idle';
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(name, end);
@@ -211,6 +216,13 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
     timer = window.setTimeout(stop, 90);
     window.addEventListener('wheel', tail, { capture: true, passive: false });
     window.addEventListener('pointerdown', stop, true);
+  }
+
+  function finishWheel() {
+    clearTimeout(wheelTimer);
+    wheelTimer = 0;
+    if (requestedWidth >= fit().width) settle(wheelTarget, !motion.destination);
+    else settle(fit());
   }
 
   canvas.addEventListener('wheel', e => {
@@ -242,11 +254,7 @@ export function gestures(canvas: HTMLElement, controls: Controls) {
     if (direct) motion.drag(wheelTarget);
     else motion.to(wheelTarget, undefined, 70);
     clearTimeout(wheelTimer);
-    wheelTimer = window.setTimeout(() => {
-      wheelTimer = 0;
-      if (requestedWidth >= fit().width) settle(wheelTarget, direct);
-      else settle(fit());
-    }, 75);
+    wheelTimer = window.setTimeout(finishWheel, 75);
   }, { passive: false });
   return reset;
 }

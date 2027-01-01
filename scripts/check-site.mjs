@@ -53,7 +53,7 @@ for (const file of files) {
     const photo = a['data-photo'] && JSON.parse(a['data-photo']);
     if (photo) {
       viewerPhotos.push(photo.href);
-      for (const key of ['href', 'seriesUrl', 'display', 'full', 'cover']) check(photo[key]);
+      for (const key of ['href', 'seriesUrl', 'display', 'cover']) check(photo[key]);
     }
     for (const set of [a.srcset, photo?.srcset]) {
       if (!set || set.includes('data:')) continue;

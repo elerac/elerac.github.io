@@ -1,6 +1,8 @@
 ---
 import { getImage, Image } from 'astro:assets';
-import { photograph, type Work } from '../portfolio';
+import { photograph, socialPreview } from '../photoImages';
+import type { Work } from '../portfolio';
+import type { Photo } from '../viewer/photos';
 import Icon from './Icon.astro';
 import PhotoInfo from './PhotoInfo.astro';
 
@@ -48,27 +50,30 @@ const start = photos.findIndex(p => p.href === initial?.href);
     </div>
     <div id="photo-info" inert>
       <button class="grip" aria-label="Hide photo info"></button>
-      <div class="details" tabindex="0" role="region" aria-label="Photograph details"></div>
+      <div class="details" tabindex="0" role="region" aria-label="Photograph details">
+        <div class="capture"></div>
+        {context === 'stream' && (
+          <a class="album-link"><Icon name="grid" size={15}/><span></span><Icon name="arrow" size={15}/></a>
+        )}
+      </div>
     </div>
     <span class="sr-only" role="status"></span>
   </div>
   {photos.map(async work => {
     const { src, href, title, alt, series, seriesUrl, id } = work;
     const { width, height } = src;
-    const display = photograph(src);
-    const image = await getImage({ src, ...display, format: 'webp' });
-    const full = await getImage({ src, width: Math.min(width, 3840), format: 'webp', quality: display.quality });
-    const cover = await getImage({ src, width: Math.min(width, 1200), format: 'jpg' });
-    const photo = {
+    const display = photograph(src, 'viewer');
+    const [image, cover] = await Promise.all([
+      getImage({ src, ...display, format: 'webp' }),
+      getImage(socialPreview(src)),
+    ]);
+    const photo: Omit<Photo, 'info'> = {
       href, title, alt, series, seriesUrl: seriesUrl + '#work-' + id,
-      width, height, full: full.src, cover: cover.src, display: image.src,
+      width, height, maxWidth: display.widths.at(-1)!, cover: cover.src, display: image.src,
       srcset: image.srcSet.attribute,
     };
     return <template data-photo={JSON.stringify(photo)}>
       <PhotoInfo work={work}/>
-      {context === 'stream' && (
-        <a class="album-link" href={photo.seriesUrl}><Icon name="grid" size={15}/>{series}<Icon name="arrow" size={15}/></a>
-      )}
     </template>;
   })}
 </dialog>
@@ -111,6 +116,7 @@ const start = photos.findIndex(p => p.href === initial?.href);
     position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0;
     will-change: transform; cursor: zoom-in; -webkit-touch-callout: none;
   }
+  .canvas :global(img:not([src])) { visibility: hidden }
   [data-zoomed] .canvas :global(img) { cursor: grab }
   [data-zoomed] .canvas:active :global(img) { cursor: grabbing }
   .chrome { pointer-events: none; z-index: 1 }
