@@ -14,39 +14,44 @@ const start = photos.findIndex(p => p.href === initial?.href);
 ---
 <dialog class="viewer" data-context={context} open={!!initial} aria-label="Photo viewer"
   aria-description="Use the arrow keys to change photos, I for information, plus and minus to zoom, and 0 to fit the photo.">
-  <div class="shade"></div>
-  <div class="canvas">
-    {initial && <Image class="initial" src={initial.src} alt={initial.alt} {...photograph(initial.src)}
-      sizes={`min(100vw, ${100 * initial.src.width / initial.src.height}dvh)`} priority />}
-  </div>
-  {initial && (
-    <nav class="fallback" aria-label="Photo navigation">
-      <a href={initial.seriesUrl + '#work-' + initial.id}><Icon name="grid" size={16}/>{initial.series}</a>
-      {photos[start - 1] && <a href={photos[start - 1].href} aria-label="Previous photograph"><Icon name="back"/></a>}
-      {photos[start + 1] && <a href={photos[start + 1].href} aria-label="Next photograph"><Icon name="arrow"/></a>}
-      <details>
-        <summary>Info</summary>
-        <PhotoInfo work={initial}/>
-      </details>
-    </nav>
-  )}
-  <div class="chrome">
-    <div class="controls">
-      <div class="toolbar">
-        {context !== 'stream' && <a class="series-link"><Icon name="grid" size={16}/><span></span></a>}
-        {context === 'series' && <span class="counter" aria-hidden="true"></span>}
-        <button class="info" aria-label="Photo info" title="Photo info (I)" aria-keyshortcuts="I" aria-expanded="false" aria-controls="photo-info"><Icon name="info" size={21}/></button>
-        <button class="close" autofocus aria-label="Close" title="Close (Esc)"><Icon name="close" size={22}/></button>
-      </div>
-      <button class="previous" aria-label="Previous photograph" aria-keyshortcuts="ArrowLeft"><Icon name="chevron" size={32}/></button>
-      <button class="next" aria-label="Next photograph" aria-keyshortcuts="ArrowRight"><Icon name="chevron" size={32}/></button>
+  <div class="screen">
+    <div class="shade"></div>
+    <div class="canvas">
+      {initial && <Image class="initial" src={initial.src} alt={initial.alt} {...photograph(initial.src)}
+        sizes={`min(100vw, ${100 * initial.src.width / initial.src.height}dvh)`} priority />}
     </div>
+    {initial && (
+      <nav class="fallback" aria-label="Photo navigation">
+        <a href={initial.seriesUrl + '#work-' + initial.id}><Icon name="grid" size={16}/>{initial.series}</a>
+        {photos[start - 1] && <a href={photos[start - 1].href} aria-label="Previous photograph"><Icon name="back"/></a>}
+        {photos[start + 1] && <a href={photos[start + 1].href} aria-label="Next photograph"><Icon name="arrow"/></a>}
+        <details>
+          <summary>Info</summary>
+          <PhotoInfo work={initial}/>
+        </details>
+      </nav>
+    )}
+    <div class="chrome">
+      <div class="controls">
+        <div class="toolbar">
+          {context !== 'stream' && <a class="series-link"><Icon name="grid" size={16}/><span></span></a>}
+          {context === 'series' && <span class="counter" aria-hidden="true"></span>}
+          <button class="fullscreen" hidden aria-label="Enter full screen" title="Enter full screen (F)" aria-keyshortcuts="F">
+            <Icon name="fullscreen" size={19}/><Icon name="restore" size={19}/>
+          </button>
+          <button class="info" aria-label="Photo info" title="Photo info (I)" aria-keyshortcuts="I" aria-expanded="false" aria-controls="photo-info"><Icon name="info" size={21}/></button>
+          <button class="close" autofocus aria-label="Close" title="Close (Esc)"><Icon name="close" size={22}/></button>
+        </div>
+        <button class="previous" aria-label="Previous photograph" aria-keyshortcuts="ArrowLeft"><Icon name="chevron" size={32}/></button>
+        <button class="next" aria-label="Next photograph" aria-keyshortcuts="ArrowRight"><Icon name="chevron" size={32}/></button>
+      </div>
+    </div>
+    <div id="photo-info" inert>
+      <button class="grip" aria-label="Hide photo info"></button>
+      <div class="details" tabindex="0" role="region" aria-label="Photograph details"></div>
+    </div>
+    <span class="sr-only" role="status"></span>
   </div>
-  <div id="photo-info" inert>
-    <button class="grip" aria-label="Hide photo info"></button>
-    <div class="details" tabindex="0" role="region" aria-label="Photograph details"></div>
-  </div>
-  <span class="sr-only" role="status"></span>
   {photos.map(async work => {
     const { src, href, title, alt, series, seriesUrl, id } = work;
     const { width, height } = src;
@@ -96,7 +101,10 @@ const start = photos.findIndex(p => p.href === initial?.href);
   .album-link { gap: 10px; min-height: 44px; padding-block: 10px; border-top: 1px solid var(--line); font-size: .86rem }
   .album-link :global(svg) { flex-shrink: 0; color: var(--muted) }
   .album-link :global(svg:last-child) { margin-left: auto }
-  .canvas, .shade, .chrome, .controls { position: absolute; inset: 0 }
+  .screen:not(:fullscreen) .fullscreen :global(svg:last-child),
+  .screen:fullscreen .fullscreen :global(svg:first-child) { display: none }
+  .screen { overflow: hidden }
+  .screen, .canvas, .shade, .chrome, .controls { position: absolute; inset: 0 }
   .shade { background: #070809 }
   .canvas { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none }
   .canvas :global(img) {

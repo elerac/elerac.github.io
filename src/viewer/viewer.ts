@@ -4,6 +4,8 @@ import { load, metadata, number, plainClick, retain, saveData, type Photo } from
 
 const dialog = document.querySelector<HTMLDialogElement>('.viewer')!;
 const get = <T extends HTMLElement = HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
+const screen = get('.screen');
+const fullscreen = get<HTMLButtonElement>('.fullscreen');
 const canvas = get('.canvas');
 const shade = get('.shade');
 const panel = get('#photo-info');
@@ -145,7 +147,7 @@ function failure(photo: Photo) {
     sharpen(photo, motion.current.width);
   });
   message.append('Higher resolution unavailable. ', retry);
-  dialog.append(message);
+  screen.append(message);
 }
 const requests = new Map<Photo, Promise<HTMLImageElement>>();
 function sharpen(photo: Photo, width: number) {
@@ -338,6 +340,7 @@ function startReturn() {
   reset();
   closing = true;
   clearTimeout(idleTimer);
+  if (document.fullscreenElement === screen) void document.exitFullscreen().catch(() => {});
   motion.land(origin(), finish);
 }
 function finish() {
@@ -380,6 +383,32 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-viewer]'
   });
 }
 close.addEventListener('click', dismiss);
+// A dialog cannot enter fullscreen itself. Keep the image and its controls together.
+fullscreen.hidden = !document.fullscreenEnabled || !screen.requestFullscreen;
+async function toggleFullscreen() {
+  if (!active() || fullscreen.hidden) return;
+  try {
+    if (document.fullscreenElement === screen) await document.exitFullscreen();
+    else await screen.requestFullscreen();
+  } catch {
+    if (!active()) return;
+    const message = document.createElement('div');
+    message.className = 'failure';
+    message.setAttribute('role', 'alert');
+    message.textContent = 'Full screen unavailable in this browser.';
+    screen.append(message);
+    window.setTimeout(() => message.remove(), 3000);
+  }
+}
+fullscreen.addEventListener('click', toggleFullscreen);
+screen.addEventListener('fullscreenchange', () => {
+  const expanded = document.fullscreenElement === screen;
+  const label = expanded ? 'Exit full screen' : 'Enter full screen';
+  fullscreen.setAttribute('aria-label', label);
+  fullscreen.title = label + ' (F)';
+  if (active()) showControls();
+  else if (expanded) void document.exitFullscreen().catch(() => {});
+});
 // A series title points back to the grid already underneath this viewer.
 if (dialog.dataset.context === 'series') series?.addEventListener('click', event => {
   if (!plainClick(event)) return;
@@ -387,7 +416,8 @@ if (dialog.dataset.context === 'series') series?.addEventListener('click', event
   dismiss();
 });
 function escape() {
-  if (infoOpen) setInfo(false);
+  if (document.fullscreenElement === screen) void toggleFullscreen();
+  else if (infoOpen) setInfo(false);
   else dismiss();
 }
 dialog.addEventListener('cancel', e => {
@@ -423,6 +453,9 @@ dialog.addEventListener('keydown', e => {
     const factor = e.key === '-' ? 1 / 1.5 : 1.5;
     const width = clamp(from.width * factor, base.width, base.width * 6);
     settle(e.key === '0' ? base : limit(anchored(from, width, base.x, base.y)));
+  } else if (e.key.toLowerCase() === 'f' && !fullscreen.hidden && !e.repeat) {
+    e.preventDefault();
+    void toggleFullscreen();
   } else if (e.key.toLowerCase() === 'i' && !e.repeat) {
     e.preventDefault();
     setInfo(!infoOpen);
